@@ -8,8 +8,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="OllamaSharp" Version="5.5.3" />
+    <PackageReference Include="OllamaSharp" Version="5.5.7" />
     <PackageReference Include="System.CommandLine" Version="3.0.1" />
+    <PackageReference Include="XenoAtom.Terminal.UI" Version="3.13.0" />
   </ItemGroup>
 
 </Project>
