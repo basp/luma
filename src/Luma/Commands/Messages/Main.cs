@@ -5,10 +5,14 @@ using Microsoft.Extensions.Hosting;
 
 public class Main : Command
 {
-    public Main(Create create, List list) :
+    public Main(
+        Create create, 
+        List list,
+        Get get) :
         base("messages", "Manage messages")
     {
         this.Add(create);
         this.Add(list);
+        this.Add(get);
     }
 }

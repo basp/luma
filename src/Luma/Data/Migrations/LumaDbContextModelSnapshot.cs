@@ -15,7 +15,7 @@ partial class LumaDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225145045_InitialCreate";
+    public override string LastMigrationId => "20261225163326_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -101,6 +101,12 @@ partial class LumaDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT")
                     .HasColumnName("id");
 
+                b.Property<string>("Address")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("address");
+
                 b.Property<int>("Kind")
                     .HasColumnType("INTEGER")
                     .HasColumnName("kind");
@@ -117,6 +123,8 @@ partial class LumaDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("name");
 
                 b.HasKey("Id");
+
+                b.HasIndex("Address");
 
                 b.ToTable("participants");
             });

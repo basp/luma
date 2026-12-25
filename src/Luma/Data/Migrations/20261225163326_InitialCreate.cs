@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Luma.Data.Migrations;
 
 /// <inheritdoc />
-public partial class _20261225145045_InitialCreate : Migration
+public partial class _20261225163326_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -30,6 +30,7 @@ public partial class _20261225145045_InitialCreate : Migration
             {
                 id = table.Column<string>(type: "TEXT", nullable: false),
                 name = table.Column<string>(type: "TEXT", maxLength: 200, nullable: false),
+                address = table.Column<string>(type: "TEXT", maxLength: 200, nullable: false),
                 model = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true),
                 kind = table.Column<int>(type: "INTEGER", nullable: false)
             },
@@ -98,6 +99,11 @@ public partial class _20261225145045_InitialCreate : Migration
             name: "IX_messages_sender_id",
             table: "messages",
             column: "sender_id");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_participants_address",
+            table: "participants",
+            column: "address");
     }
 
     /// <inheritdoc />

@@ -8,6 +8,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- YamlDotNet pulled in transitively by Elsa; waiting on upstream fix -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-r5w3-c3gf-w53h" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Apex.TypedIds" Version="0.1.0" />
     <PackageReference Include="Apex.TypedIds.EntityFrameworkCore" Version="0.1.0" />
     <PackageReference Include="Elsa" Version="3.11.3" />

@@ -40,14 +40,17 @@ builder.Services.AddElsa(elsa =>
 
 builder.Services.AddTransient<Luma.Commands.Participants.Create>();
 builder.Services.AddTransient<Luma.Commands.Participants.List>();
+builder.Services.AddTransient<Luma.Commands.Participants.Get>();
 builder.Services.AddTransient<Luma.Commands.Participants.Main>();
 
 builder.Services.AddTransient<Luma.Commands.Conversations.Create>();
 builder.Services.AddTransient<Luma.Commands.Conversations.List>();
+builder.Services.AddTransient<Luma.Commands.Conversations.Get>();
 builder.Services.AddTransient<Luma.Commands.Conversations.Main>();
 
 builder.Services.AddTransient<Luma.Commands.Messages.Create>();
 builder.Services.AddTransient<Luma.Commands.Messages.List>();
+builder.Services.AddTransient<Luma.Commands.Messages.Get>();
 builder.Services.AddTransient<Luma.Commands.Messages.Main>();
 
 builder.Services.AddSingleton(sp =>

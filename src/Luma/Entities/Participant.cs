@@ -15,6 +15,8 @@ public class Participant
         TypeId.New<Participant>();
 
     public required string Name { get; init; }
+    
+    public required string Address { get; init; }
 
     public string? Model { get; init; }
 

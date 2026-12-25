@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Luma.Data.Migrations;
 
 [DbContext(typeof(LumaDbContext))]
-[Migration("20261225145045_InitialCreate")]
-partial class _20261225145045_InitialCreate
+[Migration("20261225163326_InitialCreate")]
+partial class _20261225163326_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -99,6 +99,12 @@ partial class _20261225145045_InitialCreate
                     .HasColumnType("TEXT")
                     .HasColumnName("id");
 
+                b.Property<string>("Address")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("address");
+
                 b.Property<int>("Kind")
                     .HasColumnType("INTEGER")
                     .HasColumnName("kind");
@@ -115,6 +121,8 @@ partial class _20261225145045_InitialCreate
                     .HasColumnName("name");
 
                 b.HasKey("Id");
+
+                b.HasIndex("Address");
 
                 b.ToTable("participants");
             });

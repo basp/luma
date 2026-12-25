@@ -16,7 +16,11 @@ public class ParticipantConfig : IEntityTypeConfiguration<Participant>
         builder.Property(x => x.Name)
             .HasColumnName("name")
             .HasMaxLength(200);
-
+        
+        builder.Property(x => x.Address)
+            .HasColumnName("address")
+            .HasMaxLength(200);
+        
         builder.Property(x => x.Model)
             .HasColumnName("model")
             .HasMaxLength(200);
@@ -35,6 +39,8 @@ public class ParticipantConfig : IEntityTypeConfiguration<Participant>
         builder.HasMany(x => x.Replies)
             .WithOne(x => x.Sender)
             .HasForeignKey(x => x.SenderId);
+        
+        builder.HasIndex(x => x.Address);
         
         builder.ToTable("participants");
     }

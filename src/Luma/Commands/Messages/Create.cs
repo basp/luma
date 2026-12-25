@@ -14,19 +14,19 @@ public class Create : Command
     public Create(IHost host) :
         base("create", "Create a new message")
     {
-        var conversationArg = new Argument<TypeId<Conversation>>("<conversation>")
+        var conversationArg = new Argument<TypeId<Conversation>>("conversation")
         {
             CustomParser = result =>
                 TypeId.Parse<Conversation>(result.Tokens[0].Value),
         };
 
-        var fromArg = new Argument<TypeId<Participant>>("<from>")
+        var fromArg = new Argument<TypeId<Participant>>("from")
         {
             CustomParser = result =>
                 TypeId.Parse<Participant>(result.Tokens[0].Value),
         };
 
-        var toArg = new Argument<TypeId<Participant>>("<to>")
+        var toArg = new Argument<TypeId<Participant>>("to")
         {
             CustomParser = result =>
                 TypeId.Parse<Participant>(result.Tokens[0].Value),
@@ -74,7 +74,7 @@ public class Create : Command
             await db.Messages.AddAsync(message);
             await db.SaveChangesAsync();
             
-            Console.WriteLine($"Created message {message.Id}");
+            Console.WriteLine($"Created {nameof(Message)} {message.Id}");
         });
     }
 }

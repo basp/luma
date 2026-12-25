@@ -15,6 +15,8 @@ public class Create : Command
     {
         var subjectArg = new Argument<string>("subject");
 
+        this.Add(subjectArg);
+        
         this.SetAction(async parseResult =>
         {
             var subject = parseResult.GetRequiredValue(subjectArg);
@@ -31,7 +33,7 @@ public class Create : Command
             await db.Conversations.AddAsync(conversation);
             await db.SaveChangesAsync();
 
-            Console.WriteLine($"Created conversation {conversation.Id}");
+            Console.WriteLine($"Created {nameof(Conversation)} {conversation.Id}");
         });
     }
 }

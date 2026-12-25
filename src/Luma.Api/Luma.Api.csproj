@@ -7,6 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- YamlDotNet pulled in transitively by Elsa; waiting on upstream fix -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-r5w3-c3gf-w53h" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Elsa" Version="3.11.3" />
     <PackageReference Include="Elsa.Http" Version="3.11.3" />
     <PackageReference Include="Elsa.Scheduling" Version="3.11.3" />
