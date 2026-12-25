@@ -1,0 +1,72 @@
+﻿using System.CommandLine;
+using Elsa.Extensions;
+using Elsa.Workflows;
+using Luma.Activities;
+using Luma.Data;
+using Luma.Workflows;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using OllamaSharp;
+
+const string OllamaClientName = "Ollama";
+const string OllamaBaseAddress = "http://localhost:11434";
+const string LumaConnectionString = @"Data Source=D:\temp\luma.db";
+
+var builder = Host.CreateApplicationBuilder();
+
+builder.Services.AddDbContext<LumaDbContext>(ef =>
+{
+    ef.UseSqlite(LumaConnectionString);
+});
+
+builder.Services.AddHttpClient(OllamaClientName, client =>
+{
+    client.BaseAddress = new Uri(OllamaBaseAddress);
+    client.Timeout = TimeSpan.FromMinutes(5);
+});
+
+builder.Services.AddScoped<IOllamaApiClient>(services =>
+{
+    var factory = services.GetRequiredService<IHttpClientFactory>();
+    var client = factory.CreateClient(OllamaClientName);
+    return new OllamaApiClient(client);
+});
+
+builder.Services.AddElsa(elsa =>
+{
+    elsa.AddActivity<GenerateOllamaText>();
+});
+
+builder.Services.AddTransient<Luma.Commands.Participants.Create>();
+builder.Services.AddTransient<Luma.Commands.Participants.List>();
+builder.Services.AddTransient<Luma.Commands.Participants.Main>();
+
+builder.Services.AddTransient<Luma.Commands.Conversations.Create>();
+builder.Services.AddTransient<Luma.Commands.Conversations.List>();
+builder.Services.AddTransient<Luma.Commands.Conversations.Main>();
+
+builder.Services.AddTransient<Luma.Commands.Messages.Create>();
+builder.Services.AddTransient<Luma.Commands.Messages.List>();
+builder.Services.AddTransient<Luma.Commands.Messages.Main>();
+
+builder.Services.AddSingleton(sp =>
+{
+    var instance = new RootCommand("Luma")
+    {
+        sp.GetRequiredService<Luma.Commands.Participants.Main>(),
+        sp.GetRequiredService<Luma.Commands.Conversations.Main>(),
+        sp.GetRequiredService<Luma.Commands.Messages.Main>(),
+    };
+
+    return instance;
+});
+
+var host = builder.Build();
+var rootCommand = host.Services.GetRequiredService<RootCommand>();
+var parseResult = rootCommand.Parse(args);
+await parseResult.InvokeAsync();
+
+// var workflow = new TestGenerateOllamaText();
+// var workflowRunner = host.Services.GetRequiredService<IWorkflowRunner>();
+// await workflowRunner.RunAsync(workflow);
