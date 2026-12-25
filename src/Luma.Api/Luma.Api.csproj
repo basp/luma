@@ -10,6 +10,11 @@
     <PackageReference Include="Elsa" Version="3.11.3" />
     <PackageReference Include="Elsa.Http" Version="3.11.3" />
     <PackageReference Include="Elsa.Scheduling" Version="3.11.3" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
   </ItemGroup>
 
 </Project>

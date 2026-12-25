@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Luma/Luma.csproj" />
+    <Project Path="src/Luma.Api/Luma.Api.csproj" />
   </Folder>
 </Solution>
