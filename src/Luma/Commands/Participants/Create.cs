@@ -18,17 +18,14 @@ public class Create : Command
         
         var addressArg = new Argument<string>("address");
 
-        var modelOpt = new Option<string>("--model")
-        {
-            Required = true,
-        };
-        
         var kindOpt = new Option<ParticipantKind>("--kind")
         {
             Description = "The kind of participant",
             Required = true,
         };
 
+        var modelOpt = new Option<string>("--model");
+        
         this.Add(nameArg);
         this.Add(addressArg);
         this.Add(kindOpt);
@@ -44,6 +41,15 @@ public class Create : Command
             using var scope = host.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<LumaDbContext>();
 
+            if (kind == ParticipantKind.AI)
+            {
+                if (string.IsNullOrWhiteSpace(model))
+                {
+                    Console.WriteLine($"--model is required for AI participants");
+                    return 1;
+                }
+            }
+            
             var participant = new Participant
             {
                 Name = name,
