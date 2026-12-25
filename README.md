@@ -7,13 +7,14 @@ personality comes from its custom Ollama model, so each participant is defined
 by the model name it is configured with.
 
 > **Status:** early development. The participant, conversation, and message
-> CLI works. Automatic AI replies are not implemented yet. See [TODO.md](TODO.md)
+> CLI works. Automatic AI replies are not implemented yet. (Don't worry, the AI is busy thinking up the perfect witty response). See [TODO.md](TODO.md)
 > for the roadmap.
 
 ## Goal
 
 The first milestone is to send a stored message from a human to one AI
 participant, run one workflow explicitly, and save and display the AI's reply.
+# (In short: make the AI say something back.)
 
 ## Project layout
 
