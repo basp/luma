@@ -5,6 +5,7 @@ using Apex.TypedIds;
 using Data;
 using Entities;
 using JetBrains.Annotations;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -54,18 +55,31 @@ public class Create : Command
             var convo = parseResult.GetRequiredValue(conversationArg);
             var from = parseResult.GetRequiredValue(fromArg);
             var to = parseResult.GetRequiredValue(toArg);
-            var replyTo = parseResult.GetValue(replyToOpt);
+            var replyToId = parseResult.GetValue(replyToOpt);
             var body = parseResult.GetValue(bodyOpt);
             
             using var scope = host.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<LumaDbContext>();
 
+            if (replyToId is not null)
+            {
+                var replyTo = db.Messages
+                    .AsNoTracking()
+                    .FirstOrDefault(m => m.Id == replyToId);
+
+                if (replyTo is null)
+                {
+                    Console.WriteLine($"Reply to message {replyToId} not found.");
+                    return;
+                }
+            }
+            
             var message = new Message
             {
                 ConversationId = convo,
                 SenderId = from,
                 RecipientId = to,
-                ReplyToId = replyTo,
+                ReplyToId = replyToId,
                 Body = body ?? string.Empty,
                 Status = ProcessingStatus.Pending,
                 CreatedAt = DateTimeOffset.UtcNow,

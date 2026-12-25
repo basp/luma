@@ -8,6 +8,9 @@ using Microsoft.Extensions.Hosting;
 
 public class Create : Command
 {
+    private const string DefaultModel = "gemma4:e4b";
+    private const ParticipantKind DefaultKind = ParticipantKind.AI;
+    
     public Create(IHost host) : 
         base("create", "Create a new participant")
     {
@@ -17,13 +20,13 @@ public class Create : Command
 
         var modelArg = new Option<string>("--model")
         {
-            DefaultValueFactory = _ => "gemma4:e4b",
+            DefaultValueFactory = _ => Create.DefaultModel,
         };
         
         var kindOpt = new Option<ParticipantKind>("--kind")
         {
             Description = "The kind of participant",
-            DefaultValueFactory = _ => ParticipantKind.Unknown,
+            DefaultValueFactory = _ => Create.DefaultKind,
         };
 
         this.Add(nameArg);

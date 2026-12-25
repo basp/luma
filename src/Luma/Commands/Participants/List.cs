@@ -13,7 +13,7 @@ public class List : Command
     {
         this.SetAction(async _ =>
         {
-            var scope = host.Services
+            using var scope = host.Services
                 .CreateScope();
             
             var db = scope.ServiceProvider

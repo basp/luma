@@ -56,7 +56,9 @@ public class GenerateOllamaText : CodeActivity<GenerateOllamaTextResult>
         };
 
         var response = new StringBuilder();
-        await foreach (var chunk in ollama.GenerateAsync(request))
+        await foreach (var chunk in ollama.GenerateAsync(
+                           request, 
+                           context.CancellationToken))
         {
             if (chunk is not null)
             {

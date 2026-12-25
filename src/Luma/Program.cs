@@ -67,10 +67,10 @@ builder.Services.AddSingleton(sp =>
     return instance;
 });
 
-var host = builder.Build();
+using var host = builder.Build();
 var rootCommand = host.Services.GetRequiredService<RootCommand>();
 var parseResult = rootCommand.Parse(args);
-await parseResult.InvokeAsync();
+return await parseResult.InvokeAsync();
 
 // var workflow = new TestGenerateOllamaText();
 // var workflowRunner = host.Services.GetRequiredService<IWorkflowRunner>();

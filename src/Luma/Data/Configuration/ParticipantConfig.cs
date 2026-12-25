@@ -40,7 +40,7 @@ public class ParticipantConfig : IEntityTypeConfiguration<Participant>
             .WithOne(x => x.Sender)
             .HasForeignKey(x => x.SenderId);
         
-        builder.HasIndex(x => x.Address);
+        builder.HasIndex(x => x.Address).IsUnique();
         
         builder.ToTable("participants");
     }
