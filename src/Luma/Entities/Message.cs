@@ -28,7 +28,7 @@ public class Message
     
     public string Body { get; init; } = string.Empty;
     
-    public required DateTimeOffset CreatedAt { get; init; }
+    public required DateTime CreatedAt { get; init; }
     
     public Conversation Conversation { get; init; } = null!;
     

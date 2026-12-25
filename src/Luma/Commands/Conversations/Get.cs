@@ -35,12 +35,14 @@ public class Get : Command
             if (conversation is null)
             {
                 Console.WriteLine($"Conversation {id} not found");
-                return;
+                return 1;
             }
             
             Console.WriteLine($"ID      : {id}");
             Console.WriteLine($"SUBJECT : {conversation.Subject}");
             Console.WriteLine($"CREATED : {conversation.CreatedAt}");
+            
+            return 0;
         });
     }
 }

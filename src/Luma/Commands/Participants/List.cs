@@ -27,6 +27,8 @@ public class List : Command
             {
                 Console.WriteLine($"{p.Id} {p.Name} ({p.Kind})");
             }
+
+            return 0;
         });
     }
 }

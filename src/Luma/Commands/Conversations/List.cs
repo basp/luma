@@ -30,6 +30,8 @@ public class List : Command
             {
                 Console.WriteLine($"{c.Id} {c.Subject}");
             }
+            
+            return 0;
         });
     }
 }

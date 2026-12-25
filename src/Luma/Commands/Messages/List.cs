@@ -24,6 +24,8 @@ public class List : Command
             {
                 Console.WriteLine($"{m.Id} {m.Body}");
             }
+
+            return 0;
         });
     }
 }

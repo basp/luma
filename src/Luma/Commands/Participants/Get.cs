@@ -33,13 +33,15 @@ public class Get : Command
             if (participant == null)
             {
                 Console.WriteLine($"{nameof(Participant)} {id} not found.");
-                return;
+                return 1;
             }
             
             Console.WriteLine($"ID      : {participant.Id}");
             Console.WriteLine($"NAME    : {participant.Name}");
             Console.WriteLine($"ADDRESS : {participant.Address}");
             Console.WriteLine($"KIND    : {participant.Kind}");
+
+            return 0;
         });
     }
 }

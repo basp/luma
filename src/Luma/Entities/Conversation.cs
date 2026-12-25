@@ -9,6 +9,6 @@ public class Conversation
     
     public required string Subject { get; init; }
     
-    public required DateTimeOffset CreatedAt { get; init; } =
-        DateTimeOffset.UtcNow;
+    public required DateTime CreatedAt { get; init; } =
+        DateTime.UtcNow;
 }

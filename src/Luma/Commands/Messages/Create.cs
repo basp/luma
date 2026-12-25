@@ -52,9 +52,9 @@ public class Create : Command
         
         this.SetAction(async parseResult =>
         {
-            var convo = parseResult.GetRequiredValue(conversationArg);
-            var from = parseResult.GetRequiredValue(fromArg);
-            var to = parseResult.GetRequiredValue(toArg);
+            var convoId = parseResult.GetRequiredValue(conversationArg);
+            var fromId = parseResult.GetRequiredValue(fromArg);
+            var toId = parseResult.GetRequiredValue(toArg);
             var replyToId = parseResult.GetValue(replyToOpt);
             var body = parseResult.GetValue(bodyOpt);
             
@@ -69,26 +69,33 @@ public class Create : Command
 
                 if (replyTo is null)
                 {
-                    Console.WriteLine($"Reply to message {replyToId} not found.");
-                    return;
+                    Console.Error.WriteLine($"Reply to message {replyToId} not found.");
+                    return 1;
+                }
+
+                if (replyTo.ConversationId != convoId)
+                {
+                    Console.Error.WriteLine($"Replying to the wrong conversation.");
+                    return 1;
                 }
             }
             
             var message = new Message
             {
-                ConversationId = convo,
-                SenderId = from,
-                RecipientId = to,
+                ConversationId = convoId,
+                SenderId = fromId,
+                RecipientId = toId,
                 ReplyToId = replyToId,
                 Body = body ?? string.Empty,
                 Status = ProcessingStatus.Pending,
-                CreatedAt = DateTimeOffset.UtcNow,
+                CreatedAt = DateTime.UtcNow,
             };
             
             await db.Messages.AddAsync(message);
             await db.SaveChangesAsync();
             
             Console.WriteLine($"Created {nameof(Message)} {message.Id}");
+            return 0;
         });
     }
 }

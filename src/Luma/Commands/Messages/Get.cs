@@ -38,7 +38,7 @@ public class Get : Command
             if (message is null)
             {
                 Console.WriteLine($"{nameof(Message)} {id} not found.");
-                return;
+                return 1;
             }
             
             Console.WriteLine($"ID         : {message.Id}");
@@ -50,6 +50,8 @@ public class Get : Command
             Console.WriteLine("---");
             Console.WriteLine(message.Body);
             Console.WriteLine("---");
+
+            return 0;
         });
     }
 }

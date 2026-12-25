@@ -18,28 +18,28 @@ public class Create : Command
         
         var addressArg = new Argument<string>("address");
 
-        var modelArg = new Option<string>("--model")
+        var modelOpt = new Option<string>("--model")
         {
-            DefaultValueFactory = _ => Create.DefaultModel,
+            Required = true,
         };
         
         var kindOpt = new Option<ParticipantKind>("--kind")
         {
             Description = "The kind of participant",
-            DefaultValueFactory = _ => Create.DefaultKind,
+            Required = true,
         };
 
         this.Add(nameArg);
         this.Add(addressArg);
         this.Add(kindOpt);
-        this.Add(modelArg);
+        this.Add(modelOpt);
         
         this.SetAction(async parseResult =>
         {
             var name = parseResult.GetRequiredValue(nameArg);
             var address = parseResult.GetRequiredValue(addressArg);
             var kind = parseResult.GetRequiredValue(kindOpt);
-            var model = parseResult.GetRequiredValue(modelArg);
+            var model = parseResult.GetRequiredValue(modelOpt);
             
             using var scope = host.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<LumaDbContext>();
@@ -56,6 +56,8 @@ public class Create : Command
             await db.SaveChangesAsync();
             
             Console.WriteLine($"Created {nameof(Participant)} {participant.Id}.");
+            
+            return 0;
         });
     }
 }

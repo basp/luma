@@ -27,13 +27,14 @@ public class Create : Command
             var conversation = new Conversation
             {
                 Subject = subject,
-                CreatedAt = DateTimeOffset.UtcNow,
+                CreatedAt = DateTime.UtcNow,
             };
             
             await db.Conversations.AddAsync(conversation);
             await db.SaveChangesAsync();
 
             Console.WriteLine($"Created {nameof(Conversation)} {conversation.Id}");
+            return 0;
         });
     }
 }

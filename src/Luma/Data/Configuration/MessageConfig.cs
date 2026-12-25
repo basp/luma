@@ -37,7 +37,10 @@ public class MessageConfig : IEntityTypeConfiguration<Message>
             .HasMaxLength(8 * 1024);
         
         builder.Property(x => x.CreatedAt)
-            .HasColumnName("created_at");
+            .HasColumnName("created_at")
+            .HasConversion(
+                v => v,
+                v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
         
         builder.HasKey(x => x.Id);
         builder.HasOne(x => x.Sender);

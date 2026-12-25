@@ -16,9 +16,12 @@ public class ConversationConfig : IEntityTypeConfiguration<Conversation>
         builder.Property(x => x.Subject)
             .HasColumnName("subject")
             .HasMaxLength(200);
-        
+
         builder.Property(x => x.CreatedAt)
-            .HasColumnName("created_at");
+            .HasColumnName("created_at")
+            .HasConversion(
+                v => v,
+                v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
         
         builder.HasKey(x => x.Id);
 
