@@ -14,6 +14,11 @@ public class Create : Command
         var nameArg = new Argument<string>("name");
         
         var addressArg = new Argument<string>("address");
+
+        var modelArg = new Option<string>("--model")
+        {
+            DefaultValueFactory = _ => "gemma4:e4b",
+        };
         
         var kindOpt = new Option<ParticipantKind>("--kind")
         {
@@ -24,12 +29,14 @@ public class Create : Command
         this.Add(nameArg);
         this.Add(addressArg);
         this.Add(kindOpt);
+        this.Add(modelArg);
         
         this.SetAction(async parseResult =>
         {
             var name = parseResult.GetRequiredValue(nameArg);
             var address = parseResult.GetRequiredValue(addressArg);
             var kind = parseResult.GetRequiredValue(kindOpt);
+            var model = parseResult.GetRequiredValue(modelArg);
             
             using var scope = host.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<LumaDbContext>();
@@ -39,6 +46,7 @@ public class Create : Command
                 Name = name,
                 Address = address,
                 Kind = kind,
+                Model = model,
             };
             
             await db.Participants.AddAsync(participant);

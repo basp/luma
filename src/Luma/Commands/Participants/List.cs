@@ -25,7 +25,7 @@ public class List : Command
             
             foreach (var p in participants)
             {
-                Console.WriteLine($"{p.Id} {p.Name}");
+                Console.WriteLine($"{p.Id} {p.Name} ({p.Kind})");
             }
         });
     }

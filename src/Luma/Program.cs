@@ -9,6 +9,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using OllamaSharp;
 
+
+const string CliDescription = "Luma - your friendly CLI";
 const string OllamaClientName = "Ollama";
 const string OllamaBaseAddress = "http://localhost:11434";
 const string LumaConnectionString = @"Data Source=D:\temp\luma.db";
@@ -55,7 +57,7 @@ builder.Services.AddTransient<Luma.Commands.Messages.Main>();
 
 builder.Services.AddSingleton(sp =>
 {
-    var instance = new RootCommand("Luma")
+    var instance = new RootCommand(CliDescription)
     {
         sp.GetRequiredService<Luma.Commands.Participants.Main>(),
         sp.GetRequiredService<Luma.Commands.Conversations.Main>(),

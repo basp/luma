@@ -8,7 +8,7 @@ public class Main : Command
         Create create, 
         List list,
         Get get)
-        : base("participants", "Manage participants.")
+        : base("participants", "Manage participants")
     {
         this.Add(create);
         this.Add(list);

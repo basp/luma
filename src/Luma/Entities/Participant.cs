@@ -6,7 +6,7 @@ public enum ParticipantKind
 {
     Unknown,
     Human,
-    Model,
+    AI,
 }
 
 public class Participant
