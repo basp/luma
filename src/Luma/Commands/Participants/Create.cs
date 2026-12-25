@@ -20,7 +20,7 @@ public class Create : Command
 
         var kindOpt = new Option<ParticipantKind>("--kind")
         {
-            Description = "The kind of participant",
+            Description = "The kind of participa nt",
             Required = true,
         };
 
@@ -36,18 +36,29 @@ public class Create : Command
             var name = parseResult.GetRequiredValue(nameArg);
             var address = parseResult.GetRequiredValue(addressArg);
             var kind = parseResult.GetRequiredValue(kindOpt);
-            var model = parseResult.GetRequiredValue(modelOpt);
+            var model = parseResult.GetValue(modelOpt);
             
             using var scope = host.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<LumaDbContext>();
 
+            // Force model option for AI participants.
             if (kind == ParticipantKind.AI)
             {
                 if (string.IsNullOrWhiteSpace(model))
                 {
-                    Console.WriteLine($"--model is required for AI participants");
+                    Console.Error.WriteLine($"--model is required for AI participants");
                     return 1;
                 }
+            }
+            // Ensure model option is null for human participants.
+            else if (kind == ParticipantKind.Human)
+            {
+                model = null;
+            }
+            else
+            {
+                Console.Error.Write("--kind must be human or AI.");
+                return 1;
             }
             
             var participant = new Participant
