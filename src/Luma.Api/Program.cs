@@ -1,6 +1,16 @@
-var builder = WebApplication.CreateBuilder(args);
-var app = builder.Build();
+namespace Luma.Api;
 
-app.MapGet("/", () => "Hello World!");
+public static class ApiServer
+{
+    public static Task Main(string[] args) => RunAsync(args, CancellationToken.None);
 
-app.Run();
+    public static Task RunAsync(string[] args, CancellationToken cancellationToken)
+    {
+        var builder = WebApplication.CreateBuilder(args);
+        var app = builder.Build();
+
+        app.MapGet("/", () => "Hello World!");
+
+        return app.RunAsync(cancellationToken);
+    }
+}

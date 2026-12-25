@@ -21,7 +21,7 @@ participant, run one workflow explicitly, and save and display the AI's reply.
 ```text
 luma.slnx                 Solution file
 src/Luma/                 CLI application (System.CommandLine + Elsa + EF Core)
-  Commands/               participants, conversations, and messages commands
+  Commands/               serve, participants, conversations, and messages commands
   Entities/               Participant, Conversation, and Message models
   Data/                   LumaDbContext, entity configuration, and migrations
   Activities/             Elsa activities, including the Ollama text generator
@@ -61,6 +61,15 @@ are installed).
 ## Usage
 
 Run the CLI from `src/Luma` with `dotnet run -- <command>`.
+
+### Local server
+
+Run `dotnet run -- serve` to start `Luma.Api` at `http://localhost:5143`.
+Use `dotnet run -- serve --port 8080` to choose another port. The server
+runs in the foreground until you press Ctrl+C. Open `/` in a browser to
+check that it returns `Hello World!`. The data commands are still CLI-only.
+
+### Data commands
 
 ```bash
 # Participants: AI participants require --model; human participants must not have one

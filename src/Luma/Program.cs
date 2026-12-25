@@ -40,6 +40,7 @@ builder.Services.AddElsa(elsa =>
     elsa.AddActivity<GenerateOllamaText>();
 });
 
+builder.Services.AddTransient<Luma.Commands.Main>();
 builder.Services.AddTransient<Luma.Commands.Participants.Create>();
 builder.Services.AddTransient<Luma.Commands.Participants.List>();
 builder.Services.AddTransient<Luma.Commands.Participants.Get>();
@@ -59,6 +60,7 @@ builder.Services.AddSingleton(sp =>
 {
     var instance = new RootCommand(CliDescription)
     {
+        sp.GetRequiredService<Luma.Commands.Main>(),
         sp.GetRequiredService<Luma.Commands.Participants.Main>(),
         sp.GetRequiredService<Luma.Commands.Conversations.Main>(),
         sp.GetRequiredService<Luma.Commands.Messages.Main>(),

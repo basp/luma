@@ -13,6 +13,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Luma.Api\Luma.Api.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Apex.TypedIds" Version="0.1.0" />
     <PackageReference Include="Apex.TypedIds.EntityFrameworkCore" Version="0.1.0" />
     <PackageReference Include="Elsa" Version="3.11.3" />
