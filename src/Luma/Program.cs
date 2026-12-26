@@ -39,6 +39,7 @@ builder.Services.AddElsa(elsa =>
 {
     elsa.AddActivity<GenerateOllamaText>();
     elsa.AddActivity<LoadIncomingMessage>();
+    elsa.AddActivity<ResolveRecipient>();
 });
 
 builder.Services.AddTransient<Luma.Commands.Main>();
