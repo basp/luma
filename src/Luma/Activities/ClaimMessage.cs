@@ -12,11 +12,11 @@ public class ClaimMessage : CodeActivity
     public const string Claimed = nameof(Claimed);
 
     public Input<IncomingMessage> Incoming { get; init; } = null!;
-    
+
     protected override async ValueTask ExecuteAsync(
         ActivityExecutionContext context)
     {
-        var incoming = 
+        var incoming =
             context.Get(this.Incoming)
             ?? throw new InvalidOperationException("Load the message first");
 
@@ -25,7 +25,7 @@ public class ClaimMessage : CodeActivity
             throw new InvalidOperationException(
                 $"Message {incoming.Id} has no text to answer.");
         }
-        
+
         var db = context.GetRequiredService<LumaDbContext>();
         var message = db.Messages
             .Where(x => x.Id == incoming.Id);
@@ -49,7 +49,7 @@ public class ClaimMessage : CodeActivity
                 null => "no longer present",
                 _ => "not claimed",
             };
-            
+
             throw new InvalidOperationException($"Message {incoming.Id}: {reason}");
         }
 

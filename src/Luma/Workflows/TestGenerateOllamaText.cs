@@ -18,12 +18,12 @@ public class TestGenerateOllamaText : WorkflowBase
             Model = new Input<string>("gemma4:e4b"),
             Result = new Output<GenerateOllamaTextResult>(result),
         };
-        
+
         builder.Root = new Sequence
         {
             Variables =
             {
-                result,  
+                result,
             },
             Activities =
             {

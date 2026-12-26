@@ -16,7 +16,7 @@ public class LoadConversationHistory : CodeActivity<HistoryEntry[]>
         var db = context.GetRequiredService<LumaDbContext>();
         var incoming = context.Get(this.Incoming)
             ?? throw new InvalidOperationException("Load the message first.");
-        
+
         var query = db.Messages
             .AsNoTracking()
             .Where(x => x.ConversationId == incoming.ConversationId)
@@ -42,13 +42,13 @@ public class LoadConversationHistory : CodeActivity<HistoryEntry[]>
             {
                 continue;
             }
-            
+
             context.Set(this.Result, [.. entries]);
             return;
         }
-        
+
         throw new InvalidOperationException(
-            $"Message {incoming.Id} was not found in conversation "+
+            $"Message {incoming.Id} was not found in conversation " +
             $"{incoming.ConversationId}");
     }
 }

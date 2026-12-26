@@ -6,7 +6,7 @@ using Microsoft.Extensions.Hosting;
 public class Main : Command
 {
     public Main(
-        Create create, 
+        Create create,
         List list,
         Get get) :
         base("messages", "Manage messages")

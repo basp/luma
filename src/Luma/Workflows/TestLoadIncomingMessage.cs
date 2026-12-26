@@ -16,22 +16,22 @@ public class TestLoadIncomingMessage(TypeId<Message> messageId) :
     {
         var incomingMessage = new Variable<IncomingMessage>();
         var recipient = new Variable<ResolvedRecipient>();
-        
+
         var loadMessage = new LoadIncomingMessage
         {
             MessageId = new Input<TypeId<Message>>(messageId),
             Result = new Output<IncomingMessage>(incomingMessage),
         };
-        
+
         var resolveRecipient = new ResolveRecipient
         {
-            ParticipantId = new Input<TypeId<Participant>>(context => 
+            ParticipantId = new Input<TypeId<Participant>>(context =>
                 incomingMessage.Get(context)?.RecipientId
                 ?? throw new InvalidOperationException(
                     "Load the message first.")),
             Result = new Output<ResolvedRecipient>(recipient),
         };
-        
+
         builder.Root = new Sequence
         {
             Variables =

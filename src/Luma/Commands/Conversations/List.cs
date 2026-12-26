@@ -17,20 +17,20 @@ public class List : Command
         {
             using var scope = host
                 .Services.CreateScope();
-            
+
             var db = scope
                 .ServiceProvider
                 .GetRequiredService<LumaDbContext>();
-            
+
             var conversations = await db
                 .Conversations
                 .ToListAsync();
-            
+
             foreach (var c in conversations)
             {
                 Console.WriteLine($"{c.Id} {c.Subject}");
             }
-            
+
             return 0;
         });
     }

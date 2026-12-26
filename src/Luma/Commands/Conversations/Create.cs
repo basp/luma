@@ -16,11 +16,11 @@ public class Create : Command
         var subjectArg = new Argument<string>("subject");
 
         this.Add(subjectArg);
-        
+
         this.SetAction(async parseResult =>
         {
             var subject = parseResult.GetRequiredValue(subjectArg);
-            
+
             using var scope = host.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<LumaDbContext>();
 
@@ -29,7 +29,7 @@ public class Create : Command
                 Subject = subject,
                 CreatedAt = DateTime.UtcNow,
             };
-            
+
             await db.Conversations.AddAsync(conversation);
             await db.SaveChangesAsync();
 

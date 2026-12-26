@@ -11,7 +11,7 @@ public class BuildPrompt : CodeActivity<ChatMessage[]>
     public Input<IncomingMessage> Incoming { get; init; } = null!;
 
     public Input<ResolvedRecipient> Recipient { get; init; } = null!;
-    
+
     public Input<HistoryEntry[]> History { get; init; } = null!;
 
     protected override void Execute(
@@ -38,7 +38,7 @@ public class BuildPrompt : CodeActivity<ChatMessage[]>
             throw new InvalidOperationException(
                 "Expected history ending with the incoming message.");
         }
-        
+
         var messages = new ChatMessage[history.Length];
         var includeContext = true;
         for (var i = 0; i < history.Length; i++)
@@ -50,14 +50,14 @@ public class BuildPrompt : CodeActivity<ChatMessage[]>
             var toCharacter =
                 entry.SenderId == incoming.SenderId
                 && entry.RecipientId == recipient.Id;
-            
+
             if (!fromCharacter && !toCharacter)
             {
                 throw new InvalidOperationException(
                     "Expected history to contain only messages between the participants.");
             }
-            
-            var role = fromCharacter 
+
+            var role = fromCharacter
                 ? ChatRole.Assistant
                 : ChatRole.User;
 
@@ -74,7 +74,7 @@ public class BuildPrompt : CodeActivity<ChatMessage[]>
                         """;
                 includeContext = false;
             }
-            
+
             messages[i] = new ChatMessage(role, text);
         }
 

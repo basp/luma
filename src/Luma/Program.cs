@@ -95,7 +95,7 @@ if (args is ["test-reply", var id])
     {
         Input = new Dictionary<string, object>
         {
-            [ReplyToMessage.IncomingMessageId] = messageId,  
+            [ReplyToMessage.IncomingMessageId] = messageId,
         },
     };
 
@@ -103,15 +103,15 @@ if (args is ["test-reply", var id])
     var result = await runner.RunAsync<ReplyToMessage>(options);
     var state = result.WorkflowState;
     var claimed = state.Output.TryGetValue(
-        ClaimMessage.Claimed, 
+        ClaimMessage.Claimed,
         out var valueClaimed)
         && valueClaimed is true;
 
     if (state.SubStatus != WorkflowSubStatus.Finished)
     {
         Console.Error.WriteLine($"ReplyToMessage: {state.SubStatus}");
-        
-        foreach(var incident in state.Incidents)
+
+        foreach (var incident in state.Incidents)
         {
             Console.Error.WriteLine(incident.Message);
         }
@@ -129,18 +129,18 @@ if (args is ["test-reply", var id])
                     .ExecuteUpdateAsync(setters =>
                         setters.SetProperty(x => x.Status, ProcessingStatus.Failed),
                         timeout.Token);
-                
+
                 Console.Error.WriteLine(changed == 1
                     ? $"Marked {messageId} as failed."
                     : $"Status changed; inspect {messageId}.");
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Console.Error.WriteLine(
                     $"Could not mark {messageId} as failed: {ex.Message}");
             }
         }
-        
+
         return 1;
     }
 
@@ -149,7 +149,7 @@ if (args is ["test-reply", var id])
         Console.Error.WriteLine("Expected a successful claim.");
         return 1;
     }
-    
+
     Console.WriteLine($"CLAIMED  : {messageId}");
 
     if (!state.Output.TryGetValue(ReplyToMessage.RecipientPreview, out var value)
@@ -169,7 +169,7 @@ if (args is ["test-reply", var id])
             "Expected history ending with the incoming message.");
         return 1;
     }
-    
+
     if (!state.Output.TryGetValue(ReplyToMessage.PromptPreview, out var rawPrompt)
         || rawPrompt is not ChatMessage[] prompt
         || prompt.Length != history.Length
@@ -180,7 +180,7 @@ if (args is ["test-reply", var id])
             "Expected one chat message per entry, ending with a user.");
         return 1;
     }
-    
+
     Console.WriteLine($"REPLY AS : {preview.Name}");
     Console.WriteLine($"MODEL    : {preview.Model}");
     foreach (var message in prompt)
@@ -203,7 +203,7 @@ if (args is ["test-reply", var id])
     Console.WriteLine(reply.Text);
     Console.WriteLine();
     Console.WriteLine($"DURATION : {reply.Duration}");
-    
+
     return 0;
 }
 

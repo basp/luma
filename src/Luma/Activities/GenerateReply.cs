@@ -31,7 +31,7 @@ public class GenerateReply : CodeActivity<GeneratedReply>
             throw new InvalidOperationException(
                 "Expected a model for the recipient.");
         }
-        
+
         var client = context.GetRequiredService<IChatClient>();
         var options = new ChatOptions
         {
@@ -50,7 +50,7 @@ public class GenerateReply : CodeActivity<GeneratedReply>
             throw new InvalidOperationException(
                 $"Model {model} returned no text.");
         }
-        
+
         context.Set(
             this.Result,
             new GeneratedReply(text, stopwatch.Elapsed));

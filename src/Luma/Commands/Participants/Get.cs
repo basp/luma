@@ -20,22 +20,22 @@ public class Get : Command
         };
 
         this.Add(participantArg);
-        
+
         this.SetAction(async parseResult =>
         {
             var id = parseResult.GetValue(participantArg);
-            
+
             using var scope = host.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<LumaDbContext>();
             var participant = await db.Participants
                 .FirstOrDefaultAsync(x => x.Id == id);
-            
+
             if (participant == null)
             {
                 Console.WriteLine($"{nameof(Participant)} {id} not found.");
                 return 1;
             }
-            
+
             Console.WriteLine($"ID      : {participant.Id}");
             Console.WriteLine($"NAME    : {participant.Name}");
             Console.WriteLine($"ADDRESS : {participant.Address}");

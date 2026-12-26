@@ -17,7 +17,7 @@ public class ResolveRecipient : CodeActivity<ResolvedRecipient>
     {
         var db = context.GetRequiredService<LumaDbContext>();
         var recipientId = context.Get(this.ParticipantId);
-        
+
         var participant = await db.Participants
             .AsNoTracking()
             .SingleOrDefaultAsync(
@@ -33,7 +33,7 @@ public class ResolveRecipient : CodeActivity<ResolvedRecipient>
         if (participant.Kind != ParticipantKind.AI)
         {
             throw new InvalidOperationException(
-                $"Recipient {participant.Name} is not an AI. "+
+                $"Recipient {participant.Name} is not an AI. " +
                 "Only AI participants can reply automatically.");
         }
 
@@ -42,12 +42,12 @@ public class ResolveRecipient : CodeActivity<ResolvedRecipient>
             throw new InvalidOperationException(
                 $"AI recipient {participant.Name} has no configured model.");
         }
-        
+
         var recipient = new ResolvedRecipient(
             participant.Id,
             participant.Name,
             participant.Model);
-        
+
         context.Set(this.Result, recipient);
     }
 }

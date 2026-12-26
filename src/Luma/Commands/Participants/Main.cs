@@ -5,7 +5,7 @@ using System.CommandLine;
 public class Main : Command
 {
     public Main(
-        Create create, 
+        Create create,
         List list,
         Get get)
         : base("participants", "Manage participants")

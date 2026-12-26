@@ -15,14 +15,14 @@ public class List : Command
         {
             using var scope = host.Services
                 .CreateScope();
-            
+
             var db = scope.ServiceProvider
                 .GetRequiredService<LumaDbContext>();
-            
+
             var participants = await db
                 .Participants
                 .ToListAsync();
-            
+
             foreach (var p in participants)
             {
                 Console.WriteLine($"{p.Id} {p.Name} ({p.Kind})");

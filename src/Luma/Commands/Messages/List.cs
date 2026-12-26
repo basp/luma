@@ -17,9 +17,9 @@ public class List : Command
         {
             using var scope = host.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<LumaDbContext>();
-            
+
             var messages = await db.Messages.ToListAsync();
-            
+
             foreach (var m in messages)
             {
                 Console.WriteLine($"{m.Id} {m.Body}");

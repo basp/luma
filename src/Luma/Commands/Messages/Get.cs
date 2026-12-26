@@ -18,29 +18,29 @@ public class Get : Command
             CustomParser = result =>
                 TypeId.Parse<Message>(result.Tokens[0].Value),
         };
-        
+
         this.Add(messageArg);
-        
+
         this.SetAction(async parseResult =>
         {
             var id = parseResult.GetRequiredValue(messageArg);
-            
+
             using var scope = host.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<LumaDbContext>();
-            
+
             var message = await db.Messages
                 .Include(x => x.Recipient)
                 .Include(x => x.Sender)
                 .Include(x => x.Conversation)
                 .Include(x => x.ReplyTo)
                 .FirstOrDefaultAsync(x => x.Id == id);
-            
+
             if (message is null)
             {
                 Console.WriteLine($"{nameof(Message)} {id} not found.");
                 return 1;
             }
-            
+
             Console.WriteLine($"ID         : {message.Id}");
             Console.WriteLine($"STATUS     : {message.Status}");
             Console.WriteLine($"SUBJECT    : {message.Conversation.Subject}");

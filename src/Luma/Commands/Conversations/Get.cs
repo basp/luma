@@ -20,28 +20,28 @@ public class Get : Command
         };
 
         this.Add(idArg);
-        
+
         this.SetAction(async parseResult =>
         {
             var id = parseResult.GetValue(idArg);
-            
+
             using var scope = host.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<LumaDbContext>();
 
             var conversation = await db
                 .Conversations
                 .FirstOrDefaultAsync(x => x.Id == id);
-            
+
             if (conversation is null)
             {
                 Console.WriteLine($"Conversation {id} not found");
                 return 1;
             }
-            
+
             Console.WriteLine($"ID      : {id}");
             Console.WriteLine($"SUBJECT : {conversation.Subject}");
             Console.WriteLine($"CREATED : {conversation.CreatedAt}");
-            
+
             return 0;
         });
     }

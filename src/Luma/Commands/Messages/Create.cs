@@ -32,13 +32,13 @@ public class Create : Command
             CustomParser = result =>
                 TypeId.Parse<Participant>(result.Tokens[0].Value),
         };
-            
+
         var replyToOpt = new Option<TypeId<Message>?>("--reply-to")
         {
             CustomParser = result =>
                 TypeId.Parse<Message>(result.Tokens[0].Value),
         };
-        
+
         var bodyOpt = new Option<string>("--body")
         {
             Description = "The body of the message",
@@ -49,7 +49,7 @@ public class Create : Command
         this.Add(toArg);
         this.Add(replyToOpt);
         this.Add(bodyOpt);
-        
+
         this.SetAction(async parseResult =>
         {
             var convoId = parseResult.GetRequiredValue(conversationArg);
@@ -57,7 +57,7 @@ public class Create : Command
             var toId = parseResult.GetRequiredValue(toArg);
             var replyToId = parseResult.GetValue(replyToOpt);
             var body = parseResult.GetValue(bodyOpt);
-            
+
             using var scope = host.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<LumaDbContext>();
 
@@ -79,7 +79,7 @@ public class Create : Command
                     return 1;
                 }
             }
-            
+
             var message = new Message
             {
                 ConversationId = convoId,
@@ -90,10 +90,10 @@ public class Create : Command
                 Status = ProcessingStatus.Pending,
                 CreatedAt = DateTime.UtcNow,
             };
-            
+
             await db.Messages.AddAsync(message);
             await db.SaveChangesAsync();
-            
+
             Console.WriteLine($"Created {nameof(Message)} {message.Id}");
             return 0;
         });

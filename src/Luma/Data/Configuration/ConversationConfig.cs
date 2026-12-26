@@ -12,7 +12,7 @@ public class ConversationConfig : IEntityTypeConfiguration<Conversation>
         builder.Property(x => x.Id)
             .HasColumnName("id")
             .HasTypeIdToStringConversion();
-        
+
         builder.Property(x => x.Subject)
             .HasColumnName("subject")
             .HasMaxLength(200);
@@ -22,7 +22,7 @@ public class ConversationConfig : IEntityTypeConfiguration<Conversation>
             .HasConversion(
                 v => v,
                 v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
-        
+
         builder.HasKey(x => x.Id);
 
         builder.ToTable("conversations");

@@ -1,6 +1,5 @@
 ﻿namespace Luma.Workflows;
 
-using System.Security.Claims;
 using Activities;
 using Apex.TypedIds;
 using Common;
@@ -20,7 +19,7 @@ public class ReplyToMessage : WorkflowBase
     public const string ReplyMessageId = nameof(ReplyMessageId);
     public const string PromptPreview = nameof(PromptPreview);
     public const string ReplyPreview = nameof(ReplyPreview);
-    
+
     protected override void Build(IWorkflowBuilder builder)
     {
         builder.WithInput<TypeId<Message>>(ReplyToMessage.IncomingMessageId);
@@ -30,7 +29,7 @@ public class ReplyToMessage : WorkflowBase
         builder.WithOutput<ChatMessage[]>(ReplyToMessage.PromptPreview);
         builder.WithOutput<bool>(ClaimMessage.Claimed);
         builder.WithOutput<GeneratedReply>(ReplyPreview);
-        
+
         var incomingMessage = new Variable<IncomingMessage>();
         var recipient = new Variable<ResolvedRecipient>();
         var history = new Variable<HistoryEntry[]>();
@@ -73,8 +72,8 @@ public class ReplyToMessage : WorkflowBase
             Incoming = new Input<IncomingMessage>(context =>
             {
                 var value = incomingMessage.Get(context)
-                    ?? throw new InvalidOperationException(
-                        "Load the message first.");
+                            ?? throw new InvalidOperationException(
+                                "Load the message first.");
 
                 return value;
             }),
@@ -85,8 +84,8 @@ public class ReplyToMessage : WorkflowBase
             Incoming = new Input<IncomingMessage>(context =>
             {
                 var message = incomingMessage.Get(context)
-                    ?? throw new InvalidOperationException(
-                        "Load the message first.");
+                              ?? throw new InvalidOperationException(
+                                  "Load the message first.");
 
                 return message;
             }),
@@ -98,24 +97,24 @@ public class ReplyToMessage : WorkflowBase
             Incoming = new Input<IncomingMessage>(context =>
             {
                 var value = incomingMessage.Get(context)
-                    ?? throw new InvalidOperationException(
-                        "Load the message first.");
+                            ?? throw new InvalidOperationException(
+                                "Load the message first.");
 
                 return value;
             }),
             Recipient = new Input<ResolvedRecipient>(context =>
             {
                 var value = recipient.Get(context)
-                    ?? throw new InvalidOperationException(
-                        "Resolve the recipient first.");
+                            ?? throw new InvalidOperationException(
+                                "Resolve the recipient first.");
 
                 return value;
             }),
             History = new Input<HistoryEntry[]>(context =>
             {
                 var value = history.Get(context)
-                    ?? throw new InvalidOperationException(
-                        "Load the history first.");
+                            ?? throw new InvalidOperationException(
+                                "Load the history first.");
 
                 return value;
             }),
@@ -126,39 +125,39 @@ public class ReplyToMessage : WorkflowBase
         {
             Prompt = new Input<ChatMessage[]>(context =>
             {
-                var value = 
+                var value =
                     prompt.Get(context)
                     ?? throw new InvalidOperationException(
                         "Build the prompt first.");
-                    
+
                 return value;
             }),
             Model = new Input<string>(context =>
             {
                 var value = recipient.Get(context)?.Model
-                    ?? throw new InvalidOperationException(
-                        "Resolve the recipient first.");
-                
+                            ?? throw new InvalidOperationException(
+                                "Resolve the recipient first.");
+
                 return value;
             }),
             Result = new Output<GeneratedReply>(reply),
         };
-        
+
         var publishPreview = new Inline(context =>
         {
             var expression = context.ExpressionExecutionContext;
             var preview = recipient.Get(expression)
-                ?? throw new InvalidOperationException(
-                    "Resolve the recipient first.");
+                          ?? throw new InvalidOperationException(
+                              "Resolve the recipient first.");
             var entries = history.Get(expression)
-                ?? throw new InvalidOperationException(
-                    "Load the history first.");
-            var promptPreview = prompt.Get(expression) 
-                ?? throw new InvalidOperationException(
-                    "Build the prompt first.");
+                          ?? throw new InvalidOperationException(
+                              "Load the history first.");
+            var promptPreview = prompt.Get(expression)
+                                ?? throw new InvalidOperationException(
+                                    "Build the prompt first.");
             var replyPreview = reply.Get(expression)
-                ?? throw new InvalidOperationException(
-                    "Generate the reply first.");
+                               ?? throw new InvalidOperationException(
+                                   "Generate the reply first.");
             var output = context.WorkflowExecutionContext.Output;
             output[ReplyToMessage.RecipientPreview] = preview;
             output[ReplyToMessage.HistoryPreview] = entries;
@@ -170,7 +169,7 @@ public class ReplyToMessage : WorkflowBase
         {
             Variables =
             {
-                incomingMessage, 
+                incomingMessage,
                 recipient,
                 history,
                 prompt,
@@ -184,7 +183,7 @@ public class ReplyToMessage : WorkflowBase
                 loadHistory,
                 buildPrompt,
                 generateReply,
-                publishPreview, 
+                publishPreview,
             },
         };
     }

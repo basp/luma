@@ -15,14 +15,14 @@ public class Participant
         TypeId.New<Participant>();
 
     public required string Name { get; init; }
-    
+
     public required string Address { get; init; }
 
     public string? Model { get; init; }
 
     public required ParticipantKind Kind { get; init; } =
         ParticipantKind.Unknown;
-    
+
     public ICollection<Message> Messages { get; init; } =
         new List<Message>();
 

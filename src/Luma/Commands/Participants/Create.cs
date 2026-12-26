@@ -10,12 +10,12 @@ public class Create : Command
 {
     private const string DefaultModel = "gemma4:e4b";
     private const ParticipantKind DefaultKind = ParticipantKind.AI;
-    
-    public Create(IHost host) : 
+
+    public Create(IHost host) :
         base("create", "Create a new participant")
     {
         var nameArg = new Argument<string>("name");
-        
+
         var addressArg = new Argument<string>("address");
 
         var kindOpt = new Option<ParticipantKind>("--kind")
@@ -25,19 +25,19 @@ public class Create : Command
         };
 
         var modelOpt = new Option<string>("--model");
-        
+
         this.Add(nameArg);
         this.Add(addressArg);
         this.Add(kindOpt);
         this.Add(modelOpt);
-        
+
         this.SetAction(async parseResult =>
         {
             var name = parseResult.GetRequiredValue(nameArg);
             var address = parseResult.GetRequiredValue(addressArg);
             var kind = parseResult.GetRequiredValue(kindOpt);
             var model = parseResult.GetValue(modelOpt);
-            
+
             using var scope = host.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<LumaDbContext>();
 
@@ -60,7 +60,7 @@ public class Create : Command
                 Console.Error.Write("--kind must be human or AI.");
                 return 1;
             }
-            
+
             var participant = new Participant
             {
                 Name = name,
@@ -68,12 +68,12 @@ public class Create : Command
                 Kind = kind,
                 Model = model,
             };
-            
+
             await db.Participants.AddAsync(participant);
             await db.SaveChangesAsync();
-            
+
             Console.WriteLine($"Created {nameof(Participant)} {participant.Id}.");
-            
+
             return 0;
         });
     }

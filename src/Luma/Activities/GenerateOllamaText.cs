@@ -10,8 +10,8 @@ using OllamaSharp;
 using OllamaSharp.Models;
 
 [Activity(
-    "Luma", 
-    "AI", 
+    "Luma",
+    "AI",
     "Generate text using Ollama")]
 public class GenerateOllamaText : CodeActivity<GenerateOllamaTextResult>
 {
@@ -31,8 +31,8 @@ public class GenerateOllamaText : CodeActivity<GenerateOllamaTextResult>
         if (logger.IsEnabled(LogLevel.Information))
         {
             logger.LogInformation(
-                "Generating text using Ollama with model '{Model}' and prompt '{Prompt}'", 
-                model, 
+                "Generating text using Ollama with model '{Model}' and prompt '{Prompt}'",
+                model,
                 prompt);
         }
 
@@ -40,14 +40,14 @@ public class GenerateOllamaText : CodeActivity<GenerateOllamaTextResult>
         {
             throw new InvalidOperationException("Model is required");
         }
-        
+
         if (string.IsNullOrWhiteSpace(prompt))
         {
             throw new InvalidOperationException("Prompt is required");
         }
-        
+
         var stopwatch = Stopwatch.StartNew();
-        
+
         var request = new GenerateRequest
         {
             Model = model,
@@ -57,7 +57,7 @@ public class GenerateOllamaText : CodeActivity<GenerateOllamaTextResult>
 
         var response = new StringBuilder();
         await foreach (var chunk in ollama.GenerateAsync(
-                           request, 
+                           request,
                            context.CancellationToken))
         {
             if (chunk is not null)
@@ -65,13 +65,13 @@ public class GenerateOllamaText : CodeActivity<GenerateOllamaTextResult>
                 response.Append(chunk.Response);
             }
         }
-        
+
         var duration = stopwatch.Elapsed;
         if (logger.IsEnabled(LogLevel.Debug))
         {
             logger.LogDebug(
-                "Generated text in {Duration} seconds: {Text}", 
-                (int)duration.TotalSeconds, 
+                "Generated text in {Duration} seconds: {Text}",
+                (int)duration.TotalSeconds,
                 response.ToString());
         }
 
