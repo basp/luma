@@ -38,6 +38,7 @@ builder.Services.AddScoped<IOllamaApiClient>(services =>
 builder.Services.AddElsa(elsa =>
 {
     elsa.AddActivity<GenerateOllamaText>();
+    elsa.AddActivity<LoadIncomingMessage>();
 });
 
 builder.Services.AddTransient<Luma.Commands.Main>();
@@ -70,6 +71,16 @@ builder.Services.AddSingleton(sp =>
 });
 
 using var host = builder.Build();
+
+if (args is ["test-load", var id])
+{
+    var messageId = Apex.TypedIds.TypeId.Parse<Luma.Entities.Message>(id);
+    var workflow = new TestLoadIncomingMessage(messageId);
+    var runner = host.Services.GetRequiredService<IWorkflowRunner>();
+    await runner.RunAsync(workflow);
+    return 0;
+}
+
 var rootCommand = host.Services.GetRequiredService<RootCommand>();
 var parseResult = rootCommand.Parse(args);
 return await parseResult.InvokeAsync();

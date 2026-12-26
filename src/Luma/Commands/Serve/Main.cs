@@ -13,6 +13,7 @@ public class Main : Command
             Description = "HTTP port to listen on",
             DefaultValueFactory = _ => 5143
         };
+        
         port.Validators.Add(result =>
         {
             if (result.GetValueOrDefault<int>() is < 1 or > 65535)
