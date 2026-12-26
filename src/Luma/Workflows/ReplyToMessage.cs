@@ -213,6 +213,7 @@ public class ReplyToMessage : WorkflowBase
                 loadHistory,
                 buildPrompt,
                 generateReply,
+                saveReply,
                 publishPreview,
             },
         };
