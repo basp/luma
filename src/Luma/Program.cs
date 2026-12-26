@@ -1,7 +1,9 @@
 ﻿using System.CommandLine;
 using Elsa.Extensions;
 using Elsa.Workflows;
+using Elsa.Workflows.Options;
 using Luma.Activities;
+using Luma.Common;
 using Luma.Data;
 using Luma.Workflows;
 using Microsoft.EntityFrameworkCore;
@@ -76,9 +78,36 @@ using var host = builder.Build();
 if (args is ["test-load", var id])
 {
     var messageId = Apex.TypedIds.TypeId.Parse<Luma.Entities.Message>(id);
-    var workflow = new TestLoadIncomingMessage(messageId);
+    var options = new RunWorkflowOptions
+    {
+        Input = new Dictionary<string, object>
+        {
+            [ReplyToMessage.IncomingMessageId] = messageId,  
+        },
+    };
+
     var runner = host.Services.GetRequiredService<IWorkflowRunner>();
-    await runner.RunAsync(workflow);
+    var result = await runner.RunAsync<ReplyToMessage>(options);
+    var state = result.WorkflowState;
+
+    if (state.SubStatus != WorkflowSubStatus.Finished)
+    {
+        Console.Error.WriteLine(
+            $"ReplyToMessage: {state.SubStatus}");
+        return 1;
+    }
+
+    if (!state.Output.TryGetValue(ReplyToMessage.RecipientPreview, out var value)
+        || value is not ResolvedRecipient preview)
+    {
+        Console.Error.WriteLine(
+            "Expected a recipient preview.");
+        return 1;
+    }
+    
+    Console.WriteLine($"REPLY AS : {preview.Name}");
+    Console.WriteLine($"MODEL    : {preview.Model}");
+
     return 0;
 }
 
