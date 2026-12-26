@@ -20,6 +20,12 @@ public class ClaimMessage : CodeActivity
             context.Get(this.Incoming)
             ?? throw new InvalidOperationException("Load the message first");
 
+        if (string.IsNullOrWhiteSpace(incoming.Body))
+        {
+            throw new InvalidOperationException(
+                $"Message {incoming.Id} has no text to answer.");
+        }
+        
         var db = context.GetRequiredService<LumaDbContext>();
         var message = db.Messages
             .Where(x => x.Id == incoming.Id);

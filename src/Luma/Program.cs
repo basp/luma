@@ -39,6 +39,13 @@ builder.Services.AddScoped<IOllamaApiClient>(services =>
     return new OllamaApiClient(client);
 });
 
+builder.Services.AddScoped<IChatClient>(services =>
+{
+    var factory = services.GetRequiredService<IHttpClientFactory>();
+    var client = factory.CreateClient(OllamaClientName);
+    return new OllamaApiClient(client);
+});
+
 builder.Services.AddElsa(elsa =>
 {
     elsa.AddActivity<GenerateOllamaText>();
@@ -47,6 +54,7 @@ builder.Services.AddElsa(elsa =>
     elsa.AddActivity<LoadConversationHistory>();
     elsa.AddActivity<BuildPrompt>();
     elsa.AddActivity<ClaimMessage>();
+    elsa.AddActivity<GenerateReply>();
 });
 
 builder.Services.AddTransient<Luma.Commands.Main>();
@@ -80,7 +88,7 @@ builder.Services.AddSingleton(sp =>
 
 using var host = builder.Build();
 
-if (args is ["test-claim", var id])
+if (args is ["test-reply", var id])
 {
     var messageId = Apex.TypedIds.TypeId.Parse<Luma.Entities.Message>(id);
     var options = new RunWorkflowOptions
@@ -181,6 +189,20 @@ if (args is ["test-claim", var id])
         Console.WriteLine($"[{message.Role.Value.ToUpperInvariant()}]");
         Console.WriteLine(message.Text);
     }
+
+    if (!state.Output.TryGetValue(ReplyToMessage.ReplyPreview, out var rawReply)
+        || rawReply is not GeneratedReply reply
+        || string.IsNullOrWhiteSpace(reply.Text))
+    {
+        Console.Error.WriteLine("Expected a reply with text.");
+        return 1;
+    }
+
+    Console.WriteLine();
+    Console.WriteLine($"[REPLY FROM {preview.Name}]");
+    Console.WriteLine(reply.Text);
+    Console.WriteLine();
+    Console.WriteLine($"DURATION : {reply.Duration}");
     
     return 0;
 }

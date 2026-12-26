@@ -19,6 +19,7 @@ public class ReplyToMessage : WorkflowBase
     public const string HistoryPreview = nameof(HistoryPreview);
     public const string ReplyMessageId = nameof(ReplyMessageId);
     public const string PromptPreview = nameof(PromptPreview);
+    public const string ReplyPreview = nameof(ReplyPreview);
     
     protected override void Build(IWorkflowBuilder builder)
     {
@@ -28,11 +29,13 @@ public class ReplyToMessage : WorkflowBase
         builder.WithOutput<HistoryEntry[]>(ReplyToMessage.HistoryPreview);
         builder.WithOutput<ChatMessage[]>(ReplyToMessage.PromptPreview);
         builder.WithOutput<bool>(ClaimMessage.Claimed);
+        builder.WithOutput<GeneratedReply>(ReplyPreview);
         
         var incomingMessage = new Variable<IncomingMessage>();
         var recipient = new Variable<ResolvedRecipient>();
         var history = new Variable<HistoryEntry[]>();
         var prompt = new Variable<ChatMessage[]>();
+        var reply = new Variable<GeneratedReply>();
 
         var loadMessage = new LoadIncomingMessage
         {
@@ -118,6 +121,28 @@ public class ReplyToMessage : WorkflowBase
             }),
             Result = new Output<ChatMessage[]>(prompt),
         };
+
+        var generateReply = new GenerateReply
+        {
+            Prompt = new Input<ChatMessage[]>(context =>
+            {
+                var value = 
+                    prompt.Get(context)
+                    ?? throw new InvalidOperationException(
+                        "Build the prompt first.");
+                    
+                return value;
+            }),
+            Model = new Input<string>(context =>
+            {
+                var value = recipient.Get(context)?.Model
+                    ?? throw new InvalidOperationException(
+                        "Resolve the recipient first.");
+                
+                return value;
+            }),
+            Result = new Output<GeneratedReply>(reply),
+        };
         
         var publishPreview = new Inline(context =>
         {
@@ -131,11 +156,14 @@ public class ReplyToMessage : WorkflowBase
             var promptPreview = prompt.Get(expression) 
                 ?? throw new InvalidOperationException(
                     "Build the prompt first.");
-            
+            var replyPreview = reply.Get(expression)
+                ?? throw new InvalidOperationException(
+                    "Generate the reply first.");
             var output = context.WorkflowExecutionContext.Output;
             output[ReplyToMessage.RecipientPreview] = preview;
             output[ReplyToMessage.HistoryPreview] = entries;
             output[ReplyToMessage.PromptPreview] = promptPreview;
+            output[ReplyToMessage.ReplyPreview] = replyPreview;
         });
 
         builder.Root = new Sequence
@@ -154,6 +182,7 @@ public class ReplyToMessage : WorkflowBase
                 claimMessage,
                 loadHistory,
                 buildPrompt,
+                generateReply,
                 publishPreview, 
             },
         };
