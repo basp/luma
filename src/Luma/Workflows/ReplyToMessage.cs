@@ -121,6 +121,7 @@ public class ReplyToMessage : WorkflowBase
             var output = context.WorkflowExecutionContext.Output;
             output[ReplyToMessage.RecipientPreview] = preview;
             output[ReplyToMessage.HistoryPreview] = entries;
+            output[ReplyToMessage.PromptPreview] = promptPreview;
         });
 
         builder.Root = new Sequence
