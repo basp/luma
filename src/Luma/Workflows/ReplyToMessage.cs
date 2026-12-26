@@ -14,16 +14,19 @@ public class ReplyToMessage : WorkflowBase
 {
     public const string IncomingMessageId = nameof(IncomingMessageId);
     public const string RecipientPreview = nameof(RecipientPreview);
+    public const string HistoryPreview = nameof(HistoryPreview);
     public const string ReplyMessageId = nameof(ReplyMessageId);
-
+    
     protected override void Build(IWorkflowBuilder builder)
     {
         builder.WithInput<TypeId<Message>>(ReplyToMessage.IncomingMessageId);
         builder.WithOutput<ResolvedRecipient>(ReplyToMessage.RecipientPreview);
         builder.WithOutput<TypeId<Message>>(ReplyToMessage.ReplyMessageId);
-
+        builder.WithOutput<HistoryEntry[]>(ReplyToMessage.HistoryPreview);
+        
         var incomingMessage = new Variable<IncomingMessage>();
         var recipient = new Variable<ResolvedRecipient>();
+        var history = new Variable<HistoryEntry[]>();
 
         var loadMessage = new LoadIncomingMessage
         {
@@ -56,14 +59,32 @@ public class ReplyToMessage : WorkflowBase
             Result = new Output<ResolvedRecipient>(recipient),
         };
 
+        var loadHistory = new LoadConversationHistory
+        {
+            Incoming = new Input<IncomingMessage>(context =>
+            {
+                var message = incomingMessage.Get(context)
+                    ?? throw new InvalidOperationException(
+                        "Load the message first.");
+
+                return message;
+            }),
+            Result = new Output<HistoryEntry[]>(history),
+        };
+
         var publishPreview = new Inline(context =>
         {
-            var preview = 
-                recipient.Get(context.ExpressionExecutionContext)
+            var expression = context.ExpressionExecutionContext;
+            var preview = recipient.Get(expression)
                 ?? throw new InvalidOperationException(
                     "Resolve the recipient first.");
-
-            context.WorkflowExecutionContext.Output[ReplyToMessage.RecipientPreview] = preview;
+            var entries = history.Get(expression)
+                ?? throw new InvalidOperationException(
+                    "Load the history first.");
+            
+            var output = context.WorkflowExecutionContext.Output;
+            output[ReplyToMessage.RecipientPreview] = preview;
+            output[ReplyToMessage.HistoryPreview] = entries;
         });
 
         builder.Root = new Sequence
@@ -72,11 +93,13 @@ public class ReplyToMessage : WorkflowBase
             {
                 incomingMessage, 
                 recipient,
+                history,
             },
             Activities =
             {
                 loadMessage,
-                resolveRecipient, 
+                resolveRecipient,
+                loadHistory,
                 publishPreview, 
             },
         };

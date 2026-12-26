@@ -42,6 +42,7 @@ builder.Services.AddElsa(elsa =>
     elsa.AddActivity<GenerateOllamaText>();
     elsa.AddActivity<LoadIncomingMessage>();
     elsa.AddActivity<ResolveRecipient>();
+    elsa.AddActivity<LoadConversationHistory>();
 });
 
 builder.Services.AddTransient<Luma.Commands.Main>();
@@ -104,10 +105,26 @@ if (args is ["test-load", var id])
             "Expected a recipient preview.");
         return 1;
     }
+
+    if (!state.Output.TryGetValue(ReplyToMessage.HistoryPreview, out var rawHistory)
+        || rawHistory is not HistoryEntry[] history
+        || history.Length == 0
+        || history[^1].Id != messageId)
+    {
+        Console.Error.WriteLine(
+            "Expected history ending with the incoming message.");
+        return 1;
+    }
     
     Console.WriteLine($"REPLY AS : {preview.Name}");
     Console.WriteLine($"MODEL    : {preview.Model}");
+    Console.WriteLine($"HISTORY  : {history.Length}");
 
+    foreach (var entry in history)
+    {
+        Console.WriteLine($"{entry.SenderName}: {entry.Body}");
+    }
+    
     return 0;
 }
 
