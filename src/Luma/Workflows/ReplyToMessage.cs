@@ -174,6 +174,7 @@ public class ReplyToMessage : WorkflowBase
                 recipient,
                 history,
                 prompt,
+                reply,
             },
             Activities =
             {
