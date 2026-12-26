@@ -105,28 +105,18 @@ it gets, so your dialogue may differ wildly from mine.
 
 Every participant, conversation and message gets a typed ID. You can
 copy these by hand, or let PowerShell catch them as they fly past.
-Paste this little helper once. It prints the CLI output and returns just
-the ID for use in your next command.
+From `src/Luma`, load the [helper](src/Luma/Invoke-LumaId.ps1) once per
+PowerShell session. Keep the leading dot and the space after it:
 
 ```powershell
-function Invoke-LumaId {
-    $lines = dotnet run --no-build -- @args
-    $code = $LASTEXITCODE
-    $lines | Out-Host
-    if ($code -ne 0) { throw "Luma exited with code $code. Inspect the output above." }
-    foreach ($line in $lines) {
-        if ($line -match '^(?:Created (?:Participant|Conversation|Message)|REPLY ID\s*:)\s+(\w+)') {
-            return $Matches[1]
-        }
-    }
-    throw 'No ID found. Check the list command before creating another record.'
-}
+. .\Invoke-LumaId.ps1
+Get-Command Invoke-LumaId
 ```
 
-For example, `Invoke-LumaId conversations create 'Night shift'` runs
-`dotnet run --no-build -- conversations create 'Night shift'`. The helper
-recognizes today's CLI output, including the period after a participant ID.
-It lives only in this shell.
+The first dot loads the function into your current session. Running
+`.\Invoke-LumaId.ps1` by itself defines it only while the script runs.
+`Get-Command` should show `Invoke-LumaId` as a `Function`. The helper
+prints Luma's output and returns just the ID for your next command.
 
 ```powershell
 $run = Get-Date -Format 'yyyyMMdd-HHmmss'
