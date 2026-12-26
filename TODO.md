@@ -17,7 +17,7 @@ model, and ordered transcript through the selected message. The workflow stops
 at this read-only preview. It does not claim the message, build a prompt, call
 Ollama, or save a reply.
 
-**Next: Chapter 5 — Construct the prompt.** Implement `BuildPrompt` and inspect
+**Next: [Chapter 5 — Construct the prompt](005.md).** Implement `BuildPrompt` and inspect
 its output using the [Chapter 4 sample conversation](004.md#prepare-a-conversation-you-can-check-by-hand).
 Then add the message claim before history loading in Chapter 6.
 
@@ -67,7 +67,7 @@ Incoming message ID
     -> Claim message for processing
     -> LoadConversationHistory
     -> BuildPrompt
-    -> GenerateOllamaText
+    -> GenerateReply
     -> SaveReply
     -> Saved reply ID
 ```
@@ -103,30 +103,31 @@ so messages addressed to humans are not accidentally claimed.
 - [ ] Run the [Chapter 4 checks](004.md#step-5--go-back-to-the-first-message)
   against SQLite. Verify the first and last message cutoffs, exclusion of other
   conversations, rejection of a human recipient, and ordering for tied timestamps.
-- [ ] Enforce the two-party assumption before generating replies. The history
-  query currently includes every sender in the conversation up to the cutoff.
-- [ ] Implement `Activities/BuildPrompt.cs` as a deterministic string-building step
-  (currently an empty placeholder).
-  Read the subject from `incomingMessage`, the character from `recipient`, and
-  the transcript from `history`. Use the last entry's `SenderName` for the
-  original sender. That entry already contains the incoming body; include it once.
-- [ ] Ask the model to write only the next reply body, in character, addressed to
-  the original sender. Application code supplies IDs and routing information.
-- [ ] Inspect a generated prompt before connecting this step to Ollama.
+- [ ] Project `SenderId` and `RecipientId` into `HistoryEntry`. Reject rows
+  outside the two participants in the selected history.
+- [ ] Implement `BuildPrompt` as a deterministic `CodeActivity<ChatMessage[]>`.
+  Map the character's lines to `Assistant` and the other participant's to
+  `User`. Include each row once, in order, through the incoming message.
+- [ ] Prefix the first user message with the subject, character name, original
+  sender's name, and a request for only the next reply body. Keep routing in C#.
+- [ ] Publish `PromptPreview` and inspect the roles and text using `test-load`.
 
-The Modelfile provides the personality. The prompt provides the current situation
-and conversation history; independent generation requests do not remember earlier calls.
+SQLite supplies the history for each invocation. The custom Ollama Modelfile
+supplies the entire personality. Omit system messages and system instructions
+from the request to preserve the model's `SYSTEM` instruction.
 
 ## 4. Generate the reply
 
 - [x] Implement `Activities/GenerateOllamaText.cs` and
   `GenerateOllamaTextResult` (`Text` and `Duration`); the activity passes its
   cancellation token to Ollama. The generator is registered with Elsa.
-- [ ] Use the existing generator in the reply workflow, binding its `Model` input
-  to the resolved participant and its `Prompt` input to `BuildPrompt`'s output.
+- [ ] Keep `GenerateOllamaText` as a standalone example. Register OllamaSharp's
+  `OllamaApiClient` as `Microsoft.Extensions.AI.IChatClient` using the existing
+  named HTTP client. Retain `IOllamaApiClient` for the example.
+- [ ] Implement `GenerateReply` using `GetResponseAsync` with the `ChatMessage[]`,
+  per-request `ChatOptions.ModelId` from the recipient, and Elsa's cancellation
+  token. Return the complete text and duration. Defer streaming until needed.
 - [ ] Reject an empty or whitespace-only generated reply before saving it.
-- [ ] Decide whether `Activities/GenerateReply.cs` has a distinct responsibility
-  (currently an empty placeholder); do not duplicate the Ollama call.
 - [x] Pass the workflow cancellation token to all three database reads.
 - [ ] Pass it to the claim and persistence operations as well.
 
@@ -184,13 +185,15 @@ pending message and can be selected explicitly for the next turn.
 ## 7. Verify the first complete turn
 
 Use an isolated SQLite database for automated persistence checks and a deterministic
-fake generation dependency for workflow tests. Reserve live Ollama for a manual smoke test.
+fake `IChatClient` for workflow tests. Use a live Ollama smoke test to check
+that the custom model retains its Modelfile personality.
 
 - [ ] Create a human, an AI with an installed custom model, and a conversation.
 - [ ] Store a human-to-AI message and invoke `messages reply <message-id>`.
 - [ ] Verify exactly one reply exists, routing is reversed, `ReplyToId` and
   `ConversationId` match, and the original message is `Completed`.
 - [ ] Verify human-target messages do not invoke Ollama.
+- [ ] Inspect the fake client's model ID, ordered roles, and absence of system messages.
 - [ ] Verify history ordering, timestamp UTC kind after reloading, and that the
   incoming message appears once in the prompt.
 - [ ] Re-run the same message and verify no duplicate reply is generated.
@@ -201,6 +204,8 @@ fake generation dependency for workflow tests. Reserve live Ollama for a manual 
 
 ## Later milestones
 
+- [ ] Explore adding memories and relationships to the situation while preserving
+  the Modelfile personality.
 - [ ] Add bounded inbox processing: select pending messages addressed to AI,
   process sequentially first, and cap turns/messages per run.
 - [ ] Add pause/resume controls and a way for the human participant to intervene.

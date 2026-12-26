@@ -26,7 +26,7 @@ src/Luma/                 CLI application (System.CommandLine + Elsa + EF Core)
   Data/                   LumaDbContext, entity configuration, and migrations
   Activities/             Elsa activities, including the Ollama text generator
   Workflows/              Elsa workflow definitions
-  Common/                 Shared records (IncomingMessage is still a placeholder)
+  Common/                 Shared message, recipient, and history records
 src/Luma.Api/             ASP.NET Core API (currently a "Hello World" placeholder)
 TODO.md                   Implementation plan and checklist
 ```
@@ -93,9 +93,17 @@ dotnet run -- messages get <message-id>
 IDs are [TypeIds](https://github.com/jetify-com/typeid) (prefixed UUIDs), for
 example `participant_...`.
 
-Replies are not generated yet. Running `messages reply` is the next planned
-step. The `GenerateOllamaText` activity can already be exercised through the
-commented-out code in `Program.cs`.
+### Preview a conversation
+
+Run `dotnet run -- test-load <message-id>` for a message addressed to an
+AI. The [Chapter 4 workflow](004.md) prints the recipient, model, and
+history through that message. Ollama can stay stopped.
+
+[Chapter 5](005.md) shows how to turn that history into a read-only chat
+preview. The planned `messages reply` command will use OllamaSharp through
+`Microsoft.Extensions.AI.IChatClient`, rebuilding each turn from SQLite.
+The character's personality stays in its Ollama Modelfile. Luma supplies
+conversation context in the first user message and sends no system message.
 
 ## Data model
 
