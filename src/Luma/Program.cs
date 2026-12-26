@@ -92,7 +92,7 @@ using var host = builder.Build();
 
 if (args is ["test-reply", var id])
 {
-    var messageId = Apex.TypedIds.TypeId.Parse<Luma.Entities.Message>(id);
+    var messageId = TypeId.Parse<Message>(id);
     var options = new RunWorkflowOptions
     {
         Input = new Dictionary<string, object>
