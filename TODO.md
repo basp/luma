@@ -11,13 +11,27 @@ one workflow explicitly, and save and display the AI's reply.
 
 ## Current status — 2026-12-26
 
-The CLI implements [Chapter 9](booklet/009.md). `messages reply <message-id>`
-runs `ReplyToMessage` once, verifies the saved reply and prints its ID, sender
-and body. The temporary preview commands have been retired.
-
 **Next: [Verify the first complete turn](#7-verify-the-first-complete-turn).**
-There is no automated test project yet. Use the [violin exercise](booklet/009.md#step-5--collect-the-violin)
-as the starting point for integration tests.
+The solution builds cleanly. There is no automated test project yet.
+Start with an isolated SQLite database and a deterministic `IChatClient`.
+
+| Area | Available today | Still open |
+|---|---|---|
+| CLI | Create, list and inspect participants, conversations and messages. `messages reply <message-id>` runs one Elsa workflow, verifies the saved reply and prints its ID, sender and body. | Automated end-to-end coverage and consistent diagnostics. |
+| Conversations | Human-to-AI and manually advanced AI-to-AI turns. History includes both participants' messages through the selected ID in chronological order. | Background inbox processing, group conversations and separate branch histories. |
+| Recovery | Inspect statuses with `messages list` and reply links with `messages get`. A fault after a claim can mark the message `Failed`. | Explicit recovery for `Failed` and stranded `Processing` messages. |
+| HTTP API | `serve` starts [Luma.Api](src/Luma.Api/Program.cs). `GET /` returns `Hello World!`. | All data operations remain CLI-only. |
+
+### Documentation and walkthroughs
+
+- [x] [README](README.md) covers setup, configuration and the current commands.
+- [x] The [nine-chapter booklet](booklet/INTRO.md) builds the Elsa workflow
+  through [the final CLI](booklet/009.md). Temporary preview commands are retired.
+- [x] [The train that arrived twice](TUTORIAL.md) walks through the finished
+  CLI, history cutoffs, reply links and AI-to-AI turns with PowerShell and SQLite.
+- [x] Parsed all 22 PowerShell blocks and checked the history, ledger and
+  playbill queries against sample rows in an in-memory SQLite database.
+- [ ] Run the full tutorial against a development database and live Ollama.
 
 <a id="final-foundation-review--2026-12-25"></a>
 
@@ -34,7 +48,10 @@ as the starting point for integration tests.
 - [x] Ollama generation receives the workflow cancellation token.
 - [x] [Chapter 1](booklet/001.md) records `20261225185513_InitialCreate` as applied
   to the development database at `D:\temp\luma.db`.
-- [ ] Smoke-test the CLI validation paths, UTC timestamp round-tripping, and address uniqueness.
+- [x] Confirmed the root and `messages` help output. A malformed reply ID,
+  missing AI model option and unsupported participant kind each returned exit code 1.
+- [ ] Smoke-test missing recipients, missing and cross-conversation reply targets,
+  UTC timestamp round-tripping and duplicate addresses against isolated SQLite.
 
 Implementation checks below reflect source review. Verify each local database
 with `dotnet ef migrations list` from `src/Luma` before applying migrations.
@@ -163,23 +180,41 @@ pending message and can be selected explicitly for the next turn.
 
 ## 7. Verify the first complete turn
 
-Use an isolated SQLite database for automated persistence checks and a deterministic
-fake `IChatClient` for workflow tests. Use a live Ollama smoke test to check
-that the custom model retains its Modelfile personality.
+### Automated checks
 
-- [ ] Create a human, an AI with an installed custom model, and a conversation.
-- [ ] Store a human-to-AI message and invoke `messages reply <message-id>`.
+- [ ] Add a test project to `luma.slnx`. Apply the migration to an isolated
+  SQLite database and inject a fake `IChatClient` that records requests and
+  returns a fixed answer. Keep tests independent of `D:\temp\luma.db` and Ollama.
+- [ ] Reproduce the [violin exercise](booklet/009.md#step-5--collect-the-violin):
+  create a human, an AI and a conversation, store the question and run one turn.
 - [ ] Verify exactly one reply exists, routing is reversed, `ReplyToId` and
   `ConversationId` match, and the original message is `Completed`.
 - [ ] Verify human-target messages do not invoke Ollama.
 - [ ] Inspect the fake client's model ID, ordered roles, and absence of system messages.
 - [ ] Verify history ordering, timestamp UTC kind after reloading, and that the
   incoming message appears once in the prompt.
+- [ ] Reproduce [the locker clue](TUTORIAL.md#3-the-clue-from-the-future):
+  send two notes linked to the same parent before answering either. Verify
+  the first prompt excludes the second note and the second prompt excludes
+  the answer written after it.
 - [ ] Re-run the same message and verify no duplicate reply is generated.
 - [ ] Verify two attempts to claim the same pending message have only one winner.
 - [ ] Exercise missing IDs, invalid models, empty generation, unavailable Ollama,
   cancellation, and a persistence failure. Confirm useful errors and no partial reply.
-- [ ] Add a second AI and manually advance two turns to demonstrate AI-to-AI exchange.
+- [ ] Verify an AI-to-AI answer starts `Pending` and the user and assistant
+  roles reverse when the next recipient takes a turn.
+
+### Live smoke test
+
+Use the [tutorial](TUTORIAL.md) with Ollama running. Record the model names,
+message IDs and observed statuses so failures can be investigated.
+
+- [ ] Run `messages reply <message-id>` with `luma-ada-station`. Check the
+  saved body against the CLI output and look for Ada's Modelfile sign-off.
+- [ ] Repeat the command on the original ID. Confirm a nonzero exit code
+  and exactly one linked answer.
+- [ ] [Advance the two AI characters](TUTORIAL.md#5-let-the-characters-take-over)
+  one reply at a time. Confirm only the final message in that scene is pending.
 
 ## Later milestones
 
