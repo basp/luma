@@ -18,11 +18,24 @@ public class List : Command
             using var scope = host.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<LumaDbContext>();
 
-            var messages = await db.Messages.ToListAsync();
+            var messages = await db.Messages
+                .AsNoTracking()
+                .OrderBy(x => x.CreatedAt)
+                .ThenBy(x => x.Id)
+                .Select(x => new
+                {
+                    x.Id,
+                    x.Status,
+                    From = x.Sender.Address,
+                    To = x.Recipient.Address,
+                    x.Body
+                })
+                .ToListAsync();
 
             foreach (var m in messages)
             {
-                Console.WriteLine($"{m.Id} {m.Body}");
+                Console.WriteLine($"{m.Id} [{m.Status}] {m.From} -> {m.To}");
+                Console.WriteLine(m.Body);
             }
 
             return 0;

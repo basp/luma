@@ -14,21 +14,17 @@ using Microsoft.Extensions.AI;
 public class ReplyToMessage : WorkflowBase
 {
     public const string IncomingMessageId = nameof(IncomingMessageId);
-    public const string RecipientPreview = nameof(RecipientPreview);
-    public const string HistoryPreview = nameof(HistoryPreview);
+    // public const string RecipientPreview = nameof(RecipientPreview);
+    // public const string HistoryPreview = nameof(HistoryPreview);
     public const string ReplyMessageId = nameof(ReplyMessageId);
-    public const string PromptPreview = nameof(PromptPreview);
-    public const string ReplyPreview = nameof(ReplyPreview);
+    // public const string PromptPreview = nameof(PromptPreview);
+    // public const string ReplyPreview = nameof(ReplyPreview);
 
     protected override void Build(IWorkflowBuilder builder)
     {
         builder.WithInput<TypeId<Message>>(ReplyToMessage.IncomingMessageId);
-        builder.WithOutput<ResolvedRecipient>(ReplyToMessage.RecipientPreview);
-        builder.WithOutput<TypeId<Message>>(ReplyToMessage.ReplyMessageId);
-        builder.WithOutput<HistoryEntry[]>(ReplyToMessage.HistoryPreview);
-        builder.WithOutput<ChatMessage[]>(ReplyToMessage.PromptPreview);
         builder.WithOutput<bool>(ClaimMessage.Claimed);
-        builder.WithOutput<GeneratedReply>(ReplyPreview);
+        builder.WithOutput<TypeId<Message>>(ReplyToMessage.ReplyMessageId);
 
         var incomingMessage = new Variable<IncomingMessage>();
         var recipient = new Variable<ResolvedRecipient>();
@@ -167,31 +163,10 @@ public class ReplyToMessage : WorkflowBase
             Result = new Output<TypeId<Message>>(savedId),
         };
 
-        var publishPreview = new Inline(context =>
+        var publishReplyId = new Inline(context =>
         {
-            var expression = context.ExpressionExecutionContext;
-            var preview =
-                recipient.Get(expression)
-                ?? throw new InvalidOperationException(
-                    "Resolve the recipient first.");
-            var entries =
-                history.Get(expression)
-                ?? throw new InvalidOperationException(
-                    "Load the history first.");
-            var promptPreview =
-                prompt.Get(expression)
-                ?? throw new InvalidOperationException(
-                    "Build the prompt first.");
-            var replyPreview =
-                reply.Get(expression)
-                ?? throw new InvalidOperationException(
-                    "Generate the reply first.");
-            var output = context.WorkflowExecutionContext.Output;
-            output[ReplyToMessage.RecipientPreview] = preview;
-            output[ReplyToMessage.HistoryPreview] = entries;
-            output[ReplyToMessage.PromptPreview] = promptPreview;
-            output[ReplyToMessage.ReplyPreview] = replyPreview;
-            output[ReplyToMessage.ReplyMessageId] = savedId.Get(expression);
+            context.WorkflowExecutionContext.Output[ReplyToMessage.ReplyMessageId] = 
+                savedId.Get(context.ExpressionExecutionContext);
         });
 
         builder.Root = new Sequence
@@ -214,7 +189,7 @@ public class ReplyToMessage : WorkflowBase
                 buildPrompt,
                 generateReply,
                 saveReply,
-                publishPreview,
+                publishReplyId,
             },
         };
     }
