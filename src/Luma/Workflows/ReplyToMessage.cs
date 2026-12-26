@@ -1,5 +1,6 @@
 ﻿namespace Luma.Workflows;
 
+using System.Security.Claims;
 using Activities;
 using Apex.TypedIds;
 using Common;
@@ -26,6 +27,7 @@ public class ReplyToMessage : WorkflowBase
         builder.WithOutput<TypeId<Message>>(ReplyToMessage.ReplyMessageId);
         builder.WithOutput<HistoryEntry[]>(ReplyToMessage.HistoryPreview);
         builder.WithOutput<ChatMessage[]>(ReplyToMessage.PromptPreview);
+        builder.WithOutput<bool>(ClaimMessage.Claimed);
         
         var incomingMessage = new Variable<IncomingMessage>();
         var recipient = new Variable<ResolvedRecipient>();
@@ -61,6 +63,18 @@ public class ReplyToMessage : WorkflowBase
                 return id;
             }),
             Result = new Output<ResolvedRecipient>(recipient),
+        };
+
+        var claimMessage = new ClaimMessage
+        {
+            Incoming = new Input<IncomingMessage>(context =>
+            {
+                var value = incomingMessage.Get(context)
+                    ?? throw new InvalidOperationException(
+                        "Load the message first.");
+
+                return value;
+            }),
         };
 
         var loadHistory = new LoadConversationHistory
@@ -137,6 +151,7 @@ public class ReplyToMessage : WorkflowBase
             {
                 loadMessage,
                 resolveRecipient,
+                claimMessage,
                 loadHistory,
                 buildPrompt,
                 publishPreview, 

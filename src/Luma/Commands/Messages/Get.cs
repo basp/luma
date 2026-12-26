@@ -42,6 +42,7 @@ public class Get : Command
             }
             
             Console.WriteLine($"ID         : {message.Id}");
+            Console.WriteLine($"STATUS     : {message.Status}");
             Console.WriteLine($"SUBJECT    : {message.Conversation.Subject}");
             Console.WriteLine($"RECIPIENT  : {message.Recipient.Name} <{message.Recipient.Address}>");
             Console.WriteLine($"SENDER     : {message.Sender.Name} <{message.Sender.Address}>");
