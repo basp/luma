@@ -140,7 +140,7 @@ already have been saved. There is no retry or reset command.
 
 ### Follow the tutorial
 
-The [booklet](booklet/001.md) builds the workflow in stages. `test-load`,
+The [booklet](booklet/INTRO.md) builds the workflow in stages. `test-load`,
 `test-claim` and `test-reply` are temporary tutorial commands. For the current
 CLI, see [Chapter 9](booklet/009.md#step-5--collect-the-violin).
 
