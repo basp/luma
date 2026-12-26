@@ -12,6 +12,14 @@ public enum ProcessingStatus
 
 public class Message
 {
+    public static ProcessingStatus InitialStatus(
+        ParticipantKind recipient) => recipient switch
+    {
+        ParticipantKind.AI => ProcessingStatus.Pending,
+        ParticipantKind.Human => ProcessingStatus.Completed,
+        _ => throw new ArgumentOutOfRangeException(nameof(recipient)),
+    };
+    
     public TypeId<Message> Id { get; } =
         TypeId.New<Message>();
 

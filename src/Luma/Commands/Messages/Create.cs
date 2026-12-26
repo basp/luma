@@ -50,7 +50,7 @@ public class Create : Command
         this.Add(replyToOpt);
         this.Add(bodyOpt);
 
-        this.SetAction(async parseResult =>
+        this.SetAction(async (parseResult, ct) =>
         {
             var convoId = parseResult.GetRequiredValue(conversationArg);
             var fromId = parseResult.GetRequiredValue(fromArg);
@@ -63,9 +63,11 @@ public class Create : Command
 
             if (replyToId is not null)
             {
-                var replyTo = db.Messages
+                var replyTo = await db.Messages
                     .AsNoTracking()
-                    .FirstOrDefault(m => m.Id == replyToId);
+                    .FirstOrDefaultAsync(
+                        m => m.Id == replyToId, 
+                        ct);
 
                 if (replyTo is null)
                 {
@@ -80,6 +82,18 @@ public class Create : Command
                 }
             }
 
+            var recipient = await db.Participants
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    x => x.Id == toId, 
+                    ct);
+            
+            if (recipient is null)
+            {
+                Console.Error.WriteLine($"Recipient {toId} not found.");
+                return 1;
+            }
+            
             var message = new Message
             {
                 ConversationId = convoId,
@@ -87,7 +101,7 @@ public class Create : Command
                 RecipientId = toId,
                 ReplyToId = replyToId,
                 Body = body ?? string.Empty,
-                Status = ProcessingStatus.Pending,
+                Status = Message.InitialStatus(recipient.Kind),
                 CreatedAt = DateTime.UtcNow,
             };
 

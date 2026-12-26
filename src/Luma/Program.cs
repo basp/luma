@@ -1,4 +1,5 @@
 ﻿using System.CommandLine;
+using Apex.TypedIds;
 using Elsa.Extensions;
 using Elsa.Workflows;
 using Elsa.Workflows.Options;
@@ -55,6 +56,7 @@ builder.Services.AddElsa(elsa =>
     elsa.AddActivity<BuildPrompt>();
     elsa.AddActivity<ClaimMessage>();
     elsa.AddActivity<GenerateReply>();
+    elsa.AddActivity<SaveReply>();
 });
 
 builder.Services.AddTransient<Luma.Commands.Main>();
@@ -103,9 +105,9 @@ if (args is ["test-reply", var id])
     var result = await runner.RunAsync<ReplyToMessage>(options);
     var state = result.WorkflowState;
     var claimed = state.Output.TryGetValue(
-        ClaimMessage.Claimed,
-        out var valueClaimed)
-        && valueClaimed is true;
+                      ClaimMessage.Claimed,
+                      out var valueClaimed)
+                  && valueClaimed is true;
 
     if (state.SubStatus != WorkflowSubStatus.Finished)
     {
@@ -125,9 +127,9 @@ if (args is ["test-reply", var id])
                 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
                 var changed = await db.Messages
                     .Where(x => x.Id == messageId
-                        && x.Status == ProcessingStatus.Processing)
+                                && x.Status == ProcessingStatus.Processing)
                     .ExecuteUpdateAsync(setters =>
-                        setters.SetProperty(x => x.Status, ProcessingStatus.Failed),
+                            setters.SetProperty(x => x.Status, ProcessingStatus.Failed),
                         timeout.Token);
 
                 Console.Error.WriteLine(changed == 1
@@ -198,12 +200,39 @@ if (args is ["test-reply", var id])
         return 1;
     }
 
+    if (!state.Output.TryGetValue(ReplyToMessage.ReplyMessageId, out var rawReplyId)
+        || rawReplyId is not TypeId<Message> replyId)
+    {
+        Console.Error.WriteLine("Expected a saved reply ID.");
+        return 1;
+    }
+
+    using var readScope = host.Services.CreateScope();
+    var reader = readScope.ServiceProvider.GetRequiredService<LumaDbContext>();
+    var saved = await reader.Messages
+        .AsNoTracking()
+        .Include(m => m.ReplyTo)
+        .SingleOrDefaultAsync(x => x.Id == replyId);
+
+    if (saved?.ReplyTo is not { } question
+        || question.Id != messageId
+        || question.Status != ProcessingStatus.Completed
+        || saved.ConversationId != question.ConversationId
+        || saved.SenderId != question.RecipientId
+        || saved.RecipientId != question.SenderId
+        || saved.Body != reply.Text)
+    {
+        Console.Error.WriteLine($"Check reply {replyId} to {messageId}.");
+        return 1;
+    }
+
     Console.WriteLine();
+    Console.WriteLine($"REPLY ID : {saved.Id}");
     Console.WriteLine($"[REPLY FROM {preview.Name}]");
-    Console.WriteLine(reply.Text);
+    Console.WriteLine(saved.Body);
     Console.WriteLine();
     Console.WriteLine($"DURATION : {reply.Duration}");
-
+    
     return 0;
 }
 
