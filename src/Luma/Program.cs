@@ -7,6 +7,7 @@ using Luma.Common;
 using Luma.Data;
 using Luma.Workflows;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using OllamaSharp;
@@ -43,6 +44,7 @@ builder.Services.AddElsa(elsa =>
     elsa.AddActivity<LoadIncomingMessage>();
     elsa.AddActivity<ResolveRecipient>();
     elsa.AddActivity<LoadConversationHistory>();
+    elsa.AddActivity<BuildPrompt>();
 });
 
 builder.Services.AddTransient<Luma.Commands.Main>();
@@ -109,20 +111,31 @@ if (args is ["test-load", var id])
     if (!state.Output.TryGetValue(ReplyToMessage.HistoryPreview, out var rawHistory)
         || rawHistory is not HistoryEntry[] history
         || history.Length == 0
-        || history[^1].Id != messageId)
+        || history[^1].MessageId != messageId)
     {
         Console.Error.WriteLine(
             "Expected history ending with the incoming message.");
         return 1;
     }
     
+    if (!state.Output.TryGetValue(ReplyToMessage.PromptPreview, out var rawPrompt)
+        || rawPrompt is not ChatMessage[] prompt
+        || prompt.Length != history.Length
+        || prompt[^1].Role != ChatRole.User
+        || prompt.Any(message => message.Role == ChatRole.System))
+    {
+        Console.Error.WriteLine(
+            "Expected one chat message per entry, ending with a user.");
+        return 1;
+    }
+    
     Console.WriteLine($"REPLY AS : {preview.Name}");
     Console.WriteLine($"MODEL    : {preview.Model}");
-    Console.WriteLine($"HISTORY  : {history.Length}");
-
-    foreach (var entry in history)
+    foreach (var message in prompt)
     {
-        Console.WriteLine($"{entry.SenderName}: {entry.Body}");
+        Console.WriteLine();
+        Console.WriteLine($"[{message.Role.Value.ToUpperInvariant()}]");
+        Console.WriteLine(message.Text);
     }
     
     return 0;

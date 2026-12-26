@@ -18,7 +18,6 @@ public class LoadConversationHistory : CodeActivity<HistoryEntry[]>
             ?? throw new InvalidOperationException("Load the message first.");
         
         var query = db.Messages
-            // .Include(x => x.Sender)
             .AsNoTracking()
             .Where(x => x.ConversationId == incoming.ConversationId)
             .OrderBy(x => x.CreatedAt)
@@ -26,6 +25,8 @@ public class LoadConversationHistory : CodeActivity<HistoryEntry[]>
             .Select(x => new HistoryEntry(
                 x.Id,
                 x.CreatedAt,
+                x.SenderId,
+                x.RecipientId,
                 x.Sender.Name,
                 x.Body));
 
@@ -37,7 +38,7 @@ public class LoadConversationHistory : CodeActivity<HistoryEntry[]>
         {
             entries.Add(entry);
 
-            if (entry.Id != incoming.Id)
+            if (entry.MessageId != incoming.Id)
             {
                 continue;
             }

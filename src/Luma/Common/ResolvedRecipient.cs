@@ -4,6 +4,6 @@ using Apex.TypedIds;
 using Entities;
 
 public sealed record ResolvedRecipient(
-    TypeId<Participant> RecipientId,
+    TypeId<Participant> Id,
     string Name,
     string Model);

@@ -9,6 +9,7 @@ using Elsa.Workflows.Activities;
 using Elsa.Workflows.Memory;
 using Elsa.Workflows.Models;
 using Entities;
+using Microsoft.Extensions.AI;
 
 public class ReplyToMessage : WorkflowBase
 {
@@ -16,6 +17,7 @@ public class ReplyToMessage : WorkflowBase
     public const string RecipientPreview = nameof(RecipientPreview);
     public const string HistoryPreview = nameof(HistoryPreview);
     public const string ReplyMessageId = nameof(ReplyMessageId);
+    public const string PromptPreview = nameof(PromptPreview);
     
     protected override void Build(IWorkflowBuilder builder)
     {
@@ -23,10 +25,12 @@ public class ReplyToMessage : WorkflowBase
         builder.WithOutput<ResolvedRecipient>(ReplyToMessage.RecipientPreview);
         builder.WithOutput<TypeId<Message>>(ReplyToMessage.ReplyMessageId);
         builder.WithOutput<HistoryEntry[]>(ReplyToMessage.HistoryPreview);
+        builder.WithOutput<ChatMessage[]>(ReplyToMessage.PromptPreview);
         
         var incomingMessage = new Variable<IncomingMessage>();
         var recipient = new Variable<ResolvedRecipient>();
         var history = new Variable<HistoryEntry[]>();
+        var prompt = new Variable<ChatMessage[]>();
 
         var loadMessage = new LoadIncomingMessage
         {
@@ -72,6 +76,35 @@ public class ReplyToMessage : WorkflowBase
             Result = new Output<HistoryEntry[]>(history),
         };
 
+        var buildPrompt = new BuildPrompt
+        {
+            Incoming = new Input<IncomingMessage>(context =>
+            {
+                var value = incomingMessage.Get(context)
+                    ?? throw new InvalidOperationException(
+                        "Load the message first.");
+
+                return value;
+            }),
+            Recipient = new Input<ResolvedRecipient>(context =>
+            {
+                var value = recipient.Get(context)
+                    ?? throw new InvalidOperationException(
+                        "Resolve the recipient first.");
+
+                return value;
+            }),
+            History = new Input<HistoryEntry[]>(context =>
+            {
+                var value = history.Get(context)
+                    ?? throw new InvalidOperationException(
+                        "Load the history first.");
+
+                return value;
+            }),
+            Result = new Output<ChatMessage[]>(prompt),
+        };
+        
         var publishPreview = new Inline(context =>
         {
             var expression = context.ExpressionExecutionContext;
@@ -81,6 +114,9 @@ public class ReplyToMessage : WorkflowBase
             var entries = history.Get(expression)
                 ?? throw new InvalidOperationException(
                     "Load the history first.");
+            var promptPreview = prompt.Get(expression) 
+                ?? throw new InvalidOperationException(
+                    "Build the prompt first.");
             
             var output = context.WorkflowExecutionContext.Output;
             output[ReplyToMessage.RecipientPreview] = preview;
@@ -94,12 +130,14 @@ public class ReplyToMessage : WorkflowBase
                 incomingMessage, 
                 recipient,
                 history,
+                prompt,
             },
             Activities =
             {
                 loadMessage,
                 resolveRecipient,
                 loadHistory,
+                buildPrompt,
                 publishPreview, 
             },
         };
