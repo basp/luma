@@ -11,15 +11,19 @@ one workflow explicitly, and save and display the AI's reply.
 
 ## Current status — 2026-12-26
 
-The data-entry CLI and foundation are in place. The first workflow groundwork is
-also implemented: `IncomingMessage`, `LoadIncomingMessage`, `ResolveRecipient`,
-and a temporary `test-load` workflow/CLI path that prints the message and resolved
-AI recipient. There is not yet a reply workflow or an end-to-end generated reply.
+The data-entry CLI and [Chapter 4](004.md) history preview are implemented.
+`test-load <message-id>` runs `ReplyToMessage` and prints the AI recipient,
+model, and ordered transcript through the selected message. The workflow stops
+at this read-only preview. It does not claim the message, build a prompt, call
+Ollama, or save a reply.
 
-The solution build was rechecked on 2026-12-26. The workflow path has not been
-smoke-tested against a migrated database or live Ollama.
+**Next: Chapter 5 — Construct the prompt.** Implement `BuildPrompt` and inspect
+its output using the [Chapter 4 sample conversation](004.md#prepare-a-conversation-you-can-check-by-hand).
+Then add the message claim before history loading in Chapter 6.
 
-## Foundation review — 2026-12-25
+<a id="final-foundation-review--2026-12-25"></a>
+
+## Foundation and verification
 
 - [x] `dotnet build luma.slnx --no-restore` passes with 0 warnings and 0 errors
   (rechecked 2026-12-26).
@@ -40,23 +44,21 @@ an explicit migration/reset decision before applying it.
 
 ## 1. Define the workflow contract
 
-- [ ] Create `src/Luma/Workflows/ReplyToMessage.cs`, following the `WorkflowBase`
-  structure in `Workflows/TestGenerateOllamaText.cs`.
-- [ ] Accept one incoming message ID as workflow input.
-- [ ] Return the saved reply ID as workflow output so the CLI can retrieve it.
+- [x] Implement `src/Luma/Workflows/ReplyToMessage.cs` as an Elsa `WorkflowBase`.
+- [x] Accept `IncomingMessageId` as a `TypeId<Message>` and declare a
+  `ReplyMessageId` output of the same type.
+- [x] Publish `RecipientPreview` and `HistoryPreview` for the temporary CLI check.
+- [ ] Populate `ReplyMessageId` after saving the reply so the CLI can retrieve it.
 - [ ] Start with two-party conversations and one generated reply per invocation.
 - [x] Define `src/Luma/Common/IncomingMessage.cs` with message, conversation,
   sender/recipient IDs, subject, body, and creation time. Recipient display/model
   information is separately represented by `ResolvedRecipient`.
-- [ ] Pass IDs and data snapshots between activities. Resolve `LumaDbContext`
-  through the execution context when accessing the database, and reload entities
-  for updates rather than relying on tracking across activity boundaries.
+- [x] Pass snapshots between the three read activities using Elsa `Sequence`
+  variables. Each activity resolves `LumaDbContext` from the execution context
+  and uses a no-tracking query.
+- [ ] Reload entities for updates instead of relying on tracking across activities.
 
-  The existing loading and recipient-resolution activities use snapshots and
-  resolve `LumaDbContext` from the execution context; apply the same pattern to
-  the remaining workflow activities.
-
-Suggested flow:
+Target flow for one complete turn:
 
 ```text
 Incoming message ID
@@ -94,18 +96,20 @@ so messages addressed to humans are not accidentally claimed.
 
 ## 3. Build the character's context
 
-- [ ] Implement `Activities/LoadConversationHistory.cs` (currently an empty
-  placeholder).
-  Load only the relevant conversation and order by `CreatedAt`, with `Id` as a
-  deterministic tie-breaker. Verify the query against SQLite.
-- [ ] Define history as the conversation up to the incoming message in that order.
-  Include the incoming message exactly once and exclude later replies when
-  handling an older message.
-- [ ] For the first milestone, keep each conversation between the same two
-  participants. Define visibility rules before introducing multi-party threads.
+- [x] Define `HistoryEntry` with message ID, creation time, sender name, and body.
+- [x] Implement `LoadConversationHistory` to stream the selected conversation
+  in `CreatedAt`, then `Id` order. Return `HistoryEntry[]` immediately after
+  including the incoming message. Fail if the query never reaches that ID.
+- [ ] Run the [Chapter 4 checks](004.md#step-5--go-back-to-the-first-message)
+  against SQLite. Verify the first and last message cutoffs, exclusion of other
+  conversations, rejection of a human recipient, and ordering for tied timestamps.
+- [ ] Enforce the two-party assumption before generating replies. The history
+  query currently includes every sender in the conversation up to the cutoff.
 - [ ] Implement `Activities/BuildPrompt.cs` as a deterministic string-building step
   (currently an empty placeholder).
-  Include the subject, responding character, original sender, and ordered transcript.
+  Read the subject from `incomingMessage`, the character from `recipient`, and
+  the transcript from `history`. Use the last entry's `SenderName` for the
+  original sender. That entry already contains the incoming body; include it once.
 - [ ] Ask the model to write only the next reply body, in character, addressed to
   the original sender. Application code supplies IDs and routing information.
 - [ ] Inspect a generated prompt before connecting this step to Ollama.
@@ -123,8 +127,8 @@ and conversation history; independent generation requests do not remember earlie
 - [ ] Reject an empty or whitespace-only generated reply before saving it.
 - [ ] Decide whether `Activities/GenerateReply.cs` has a distinct responsibility
   (currently an empty placeholder); do not duplicate the Ollama call.
-- [ ] Pass cancellation tokens to the new EF async calls as well. The existing
-  incoming-message and recipient queries already do so.
+- [x] Pass the workflow cancellation token to all three database reads.
+- [ ] Pass it to the claim and persistence operations as well.
 
 ## 5. Persist the reply and finish processing
 
@@ -141,7 +145,8 @@ and conversation history; independent generation requests do not remember earlie
 - [ ] Define `Status` as automatic-reply processing state, separate from read/unread.
   Suggested policy: replies addressed to AI become `Pending`; messages addressed
   to humans become `Completed` because no automatic reply is required.
-  Apply the same policy in CLI message creation.
+  Apply the same policy in `messages create`, which currently sets every
+  message to `Pending`.
 - [ ] Save the reply and change the original message to `Completed` in one
   database transaction. A single `SaveChangesAsync` can cover both tracked changes.
 - [ ] Keep all Ollama work outside the database transaction.
@@ -150,28 +155,28 @@ and conversation history; independent generation requests do not remember earlie
 - [ ] Define recovery for cancellation or a process crash that leaves `Processing`
   behind. Start with explicit operator recovery; do not silently regenerate it.
 
-For fault handling, verify how Elsa 3.11 reports faults through `IWorkflowRunner`.
-A returned runner call does not by itself prove the workflow succeeded: inspect
-the execution result/state and ensure a persisted reply exists before reporting success.
+Follow the `test-load` check for `WorkflowSubStatus.Finished`. Before reporting
+success, also verify that `ReplyMessageId` identifies a persisted reply.
 
 ## 6. Expose one turn through the CLI
 
 - [ ] Add `src/Luma/Commands/Messages/Reply.cs`, exposed as `messages reply <message-id>`.
 - [ ] Register it in `Program.cs` and add it to `Commands/Messages/Main.cs`.
-- [ ] Register the implemented custom activities with Elsa.
-- [ ] Run `ReplyToMessage` through `IWorkflowRunner`, supplying the selected message ID.
+- [x] Register `LoadIncomingMessage`, `ResolveRecipient`, `LoadConversationHistory`,
+  and `GenerateOllamaText` with Elsa.
+- [x] Run `ReplyToMessage` through `IWorkflowRunner` from `test-load`. Check for
+  `Finished`, a recipient preview, and nonempty history ending at the selected ID.
+- [ ] Register the remaining activities as they are implemented and run the
+  complete workflow from `messages reply`.
 - [ ] Print the saved reply ID and body after successful execution.
 - [ ] Return nonzero for invalid input, an ineligible message, or workflow failure.
 - [ ] Wire CLI cancellation into workflow execution.
 - [ ] Add status, sender, and recipient information to message listings so the
   pending/completed messages are easy to inspect. `messages list` currently prints
   only each message ID and body.
-
-There is a temporary `test-load <message-id>` path in `Program.cs`, backed by
-`TestLoadIncomingMessage`. It loads and prints the subject/body and resolved
-recipient/model; it is a development check, not the reply command or the final
-workflow contract. The load, recipient-resolution, and Ollama activities are
-registered with Elsa; the future reply activities are not.
+- [ ] Keep `test-load` read-only or retire it before adding writes to
+  `ReplyToMessage`. `Program.cs` now runs that workflow directly; the older
+  `TestLoadIncomingMessage` class is unused by this path.
 
 Each invocation advances exactly one turn. An AI-to-AI reply is saved as another
 pending message and can be selected explicitly for the next turn.
@@ -207,9 +212,3 @@ fake generation dependency for workflow tests. Reserve live Ollama for a manual 
   malformed IDs; use stderr consistently for errors.
 - [ ] Decide address normalization/case-sensitivity before supporting lookup by address.
 - [ ] Build inbox/conversation views through `Luma.Api` once the CLI workflow is reliable.
-
-**Next:** add `ReplyToMessage` with an explicit message-ID input and output
-contract. Implement and verify ordered conversation-history loading, then build
-and inspect a deterministic prompt. The existing `test-load` path already covers
-loading a message and resolving its AI recipient; do not treat it as the completed
-reply workflow.
